@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holdout</title>
+<meta name="description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for laptops.">
+<meta property="og:title" content="Holdout"><meta property="og:description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for laptops.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b3324'/%3E%3Cpath d='M16 6 27 25H5z' fill='%23f2b45a'/%3E%3Cpath d='M16 14l5 11H11z' fill='%232b3324'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Holdout is a single-player first-person shooter with camp building, set in a stylised low-poly autumn forest. Place stone blocks, sandbags, log walls, a tent and a campfire, then defend the camp from waves of raiders with an SMG, rifle, shotgun and grenades. A survival wave game for a laptop with a keyboard.">
+<style>
+:root{--ink:#f3ead9;--dim:#d8cbb4;--amber:#f2b45a;--hot:#ff7043;--panel:rgba(26,22,17,.62)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#6d7d84;color:var(--ink);font:500 15px/1.4 "Avenir Next","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.cd{font-family:"Avenir Next Condensed","Arial Narrow","Avenir Next",sans-serif}
+#c{cursor:crosshair}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#compass{position:absolute;top:14px;left:50%;width:360px;height:25px;transform:translateX(-50%)}
+#wave{position:absolute;top:46px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#obj{font-size:21px;font-weight:600}#obj2{color:var(--dim);font-size:14px}
+#cross{position:absolute;left:50%;top:50%;--g:6px}
+#cross i{position:absolute;background:var(--ink);box-shadow:0 0 2px #000}
+#cross i:nth-child(1),#cross i:nth-child(2){width:2px;height:8px;left:-1px}#cross i:nth-child(3),#cross i:nth-child(4){width:8px;height:2px;top:-1px}
+#cross i:nth-child(1){bottom:var(--g)}#cross i:nth-child(2){top:var(--g)}#cross i:nth-child(3){right:var(--g)}#cross i:nth-child(4){left:var(--g)}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ff3b24;box-shadow:0 0 7px 2px rgba(255,60,30,.6);opacity:0}
+#mark{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;--k:var(--ink);background:linear-gradient(45deg,transparent 47%,var(--k) 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,var(--k) 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}
+#mark.on{animation:mk .22s}#mark.head{--k:var(--amber)}#mark.kill{--k:var(--hot);animation-duration:.38s}@keyframes mk{0%{opacity:1;transform:scale(1.35)}100%{opacity:0}}
+#dirs{position:absolute;left:50%;top:50%}#dirs i{position:absolute;width:0;height:0}#dirs i::after{content:"";position:absolute;left:-46px;top:-170px;width:92px;height:15px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,rgba(255,70,40,.95),transparent 70%);animation:fd .9s forwards}@keyframes fd{to{opacity:0}}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse,transparent 48%,rgba(120,14,4,.72))}
+#left{position:absolute;left:28px;bottom:26px;width:210px}#hp{font-size:34px;font-weight:600;line-height:1}#left small,#right small{color:var(--dim);font-size:14px}
+.track{height:6px;margin:6px 0 12px;background:rgba(0,0,0,.42);border-radius:3px;overflow:hidden}#hpb{height:100%;background:var(--ink);transform-origin:left}#hpb.low{background:var(--hot)}
+#sup{font-size:22px;font-weight:600;color:var(--amber)}
+#right{position:absolute;right:28px;bottom:26px;text-align:right}#mag{font-size:52px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}#mag.low{color:var(--hot)}#res{font-size:24px;color:var(--dim);margin-left:8px;font-variant-numeric:tabular-nums}
+#feed{position:absolute;right:28px;top:22px;text-align:right;font-size:15px}#feed div{animation:sl .18s}#feed b{color:var(--amber);margin-left:8px}#feed .bad{color:#ffab91}@keyframes sl{from{transform:translateX(16px);opacity:0}}
+#banner{position:absolute;top:23%;left:0;right:0;text-align:center;opacity:0;transition:opacity .3s}#banner.on{opacity:1}#bTitle{font-size:50px;font-weight:600;line-height:1.1}#bSub{font-size:18px}
+#hint{position:absolute;top:58%;left:0;right:0;text-align:center;opacity:0;transition:opacity .15s}
+#bkey{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:14px}
+kbd{font:600 13px "Avenir Next",sans-serif;padding:1px 6px;border-radius:4px;background:rgba(243,234,217,.16);border:1px solid rgba(243,234,217,.32)}
+#bar{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:none;gap:5px}#bar.on{display:flex}
+.slot{position:relative;width:88px;padding:8px 8px 9px;border-radius:7px;background:var(--panel);border:1px solid transparent;text-shadow:none}
+.slot strong{display:block;margin-top:7px;font-size:13px;line-height:1.15}.slot span{display:block;color:var(--dim);font-size:11.5px}.slot em{position:absolute;right:8px;top:8px;font-style:normal;font-weight:600;color:var(--amber)}
+.slot.sel{background:rgba(70,54,31,.9);border-color:var(--amber)}.slot.poor{opacity:.5}
+#bhelp{position:absolute;bottom:128px;left:0;right:0;text-align:center;font-size:14px;display:none}#bhelp.on{display:block}
+#menu{position:fixed;inset:0;display:flex;padding:20px 7vw;overflow-y:auto;background:linear-gradient(90deg,rgba(20,16,12,.86),rgba(20,16,12,.55) 45%,transparent 78%)}
+#menu>div{width:min(460px,100%);margin:auto 0}h1{font-size:clamp(56px,9vw,92px);line-height:.95;font-weight:600;letter-spacing:-.02em}#mText{margin:14px 0 24px;font-size:17px;color:var(--dim)}
+button{font:600 17px "Avenir Next","Segoe UI",sans-serif;color:var(--ink);background:rgba(243,234,217,.12);border:0;border-radius:7px;padding:12px 20px;margin:0 6px 8px 0;cursor:pointer}button:hover{background:rgba(243,234,217,.22)}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#go{background:var(--amber);color:#2a1c08}#go:hover{background:#ffc878}#phone{margin:-10px 0 20px;color:var(--amber);font-weight:600}#wipe{background:none;padding-left:0;font-size:14px;color:var(--dim);display:block}
+#lookl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--dim)}#look{width:170px;accent-color:var(--amber)}
+dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin-top:20px;font-size:14px;align-items:center}dd{color:var(--dim)}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;background:#221c15;z-index:5}
+@media(max-width:1000px){.slot{width:72px}.slot span{display:none}#left{bottom:120px}#right{bottom:120px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="hurt"></div><canvas id="compass" width="720" height="50"></canvas>
+  <div id="wave"><div id="obj" class="cd"></div><div id="obj2"></div></div>
+  <div id="dirs"></div><div id="cross"><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="mark"></div>
+  <div id="banner"><div id="bTitle" class="cd"></div><div id="bSub"></div></div><div id="hint"></div>
+  <div id="feed"></div>
+  <div id="left"><span id="hp" class="cd"></span> <small>health</small><div class="track"><div id="hpb"></div></div><span id="sup" class="cd"></span> <small>supplies</small></div>
+  <div id="right"><small id="gun"></small><div class="cd"><span id="mag"></span><span id="res"></span></div><small id="nade"></small></div>
+  <div id="bkey"><kbd>B</kbd> Build</div>
+  <div id="bhelp"><kbd>Click</kbd> place &nbsp; <kbd>R</kbd> rotate &nbsp; <kbd>X</kbd> take down &nbsp; <kbd>B</kbd> back to gun</div>
+  <div id="bar"></div>
+</div>
+<div id="menu"><div>
+  <h1 id="mTitle" class="cd">Holdout</h1><p id="mText"></p><p id="phone" hidden>Holdout needs a keyboard. Open this link on a laptop to play.</p>
+  <button id="go"></button><button id="free">Just build</button><button id="quit" hidden>Main menu</button><button id="wipe">Clear saved camps</button>
+  <label id="lookl">Look speed <input id="look" type="range" min="0.3" max="3" step="0.1"></label>
+  <dl><dt><kbd>W A S D</kbd></dt><dd>Move</dd><dt><kbd>← →</kbd></dt><dd>Turn without a mouse</dd><dt><kbd>W W</kbd></dt><dd>Double-tap to run</dd><dt><kbd>B</kbd></dt><dd>Build</dd><dt><kbd>Click</kbd></dt><dd>Shoot</dd><dt><kbd>R</kbd></dt><dd>Reload, rotate</dd><dt><kbd>Right click</kbd></dt><dd>Aim</dd><dt><kbd>1 2 3</kbd></dt><dd>Pick gun, Q for next</dd><dt><kbd>Shift</kbd></dt><dd>Run (hold)</dd><dt><kbd>G</kbd></dt><dd>Grenade</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>C</kbd></dt><dd>Crouch</dd></dl>
+</div></div>
+<div id="nogl" hidden>This game needs WebGL 2. Try a current version of Chrome or Safari.</div>
+<script>
+// Small WebGL2 renderer: maths, geometry helpers, shaders, shadows. No dependencies.
+'use strict';
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+if (!gl) document.getElementById('nogl').hidden = false;
+
+// ---------- maths (column-major 4x4) ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mad: (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+const I = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+const T = (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+const S = (x, y = x, z = x) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1];
+const RX = a => { const c = Math.cos(a), s = Math.sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; };
+const RY = a => { const c = Math.cos(a), s = Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; };
+const RZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; };
+function mul2(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
+}
+const mm = (...ms) => ms.reduce(mul2);
+const xf = (m, p) => [
+  m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+  m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+  m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+function rigidInv(m) {
+  const t = [m[12], m[13], m[14]];
+  return [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0,
+    -(m[0] * t[0] + m[1] * t[1] + m[2] * t[2]), -(m[4] * t[0] + m[5] * t[1] + m[6] * t[2]), -(m[8] * t[0] + m[9] * t[1] + m[10] * t[2]), 1];
+}
+function persp(fovy, asp, n, f) {
+  const t = 1 / Math.tan(fovy / 2);
+  return [t / asp,0,0,0, 0,t,0,0, 0,0,(f + n) / (n - f),-1, 0,0,2 * f * n / (n - f),0];
+}
+const ortho = (r, n, f) => [1 / r,0,0,0, 0,1 / r,0,0, 0,0,-2 / (f - n),0, 0,0,-(f + n) / (f - n),1];
+// orientation whose +Y runs from a to b
+function along(a, b) {
+  const y = V.norm(V.sub(b, a)), ref = Math.abs(y[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0];
+  const x = V.norm(V.cross(ref, y)), z = V.cross(x, y);
+  return [x[0],x[1],x[2],0, y[0],y[1],y[2],0, z[0],z[1],z[2],0, a[0],a[1],a[2],1];
+}
+
+// ---------- noise ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const h3 = (x, y, z) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+function noise(x, y, z = 0) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  let u = x - X, v = y - Y, w = z - Z; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+  const L = lerp;
+  return L(L(L(h3(X, Y, Z), h3(X + 1, Y, Z), u), L(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), u), v),
+    L(L(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), L(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w);
+}
+const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.1, y * 2.1, 5) * .28 + noise(x * 4.3, y * 4.3, 9) * .14 + noise(x * 8.7, y * 8.7, 13) * .08;
+
+// ---------- geometry: {p:[[x,y,z]], i:[...], n?:[[...]]} ----------
+function normals(g) {
+  const n = g.p.map(() => [0, 0, 0]);
+  for (let k = 0; k < g.i.length; k += 3) {
+    const [a, b, c] = [g.i[k], g.i[k + 1], g.i[k + 2]];
+    const f = V.cross(V.sub(g.p[b], g.p[a]), V.sub(g.p[c], g.p[a]));
+    for (const v of [a, b, c]) { n[v][0] += f[0]; n[v][1] += f[1]; n[v][2] += f[2]; }
+  }
+  g.n = n.map(V.norm); return g;
+}
+function lathe(prof, seg = 10) {
+  const p = [], i = [];
+  for (const [r, y] of prof) for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2; p.push([r * Math.cos(a), y, r * Math.sin(a)]); }
+  for (let k = 0; k < prof.length - 1; k++) for (let j = 0; j < seg; j++) {
+    const a = k * seg + j, d = k * seg + (j + 1) % seg, b = a + seg, c = d + seg;
+    i.push(a, b, c, a, c, d);
+  }
+  return normals({ p, i });
+}
+const cyl = (r, h, seg = 10, r2 = r) => lathe([[0, 0], [r, 0], [r, 0], [r2, h], [r2, h], [0, h]], seg);
+function capsule(len, r1, r2 = r1, seg = 10) {
+  const pr = [];
+  for (let k = 0; k <= 4; k++) { const a = -Math.PI / 2 + k / 4 * Math.PI / 2; pr.push([Math.max(1e-4, Math.cos(a) * r1), Math.sin(a) * r1]); }
+  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; pr.push([Math.max(1e-4, Math.cos(a) * r2), len + Math.sin(a) * r2]); }
+  return lathe(pr, seg);
+}
+// box with softened edges
+function rbox(w, h, d, r = 0.04) {
+  const H = [w / 2, h / 2, d / 2], p = [], n = [], i = []; r = Math.min(r, H[0], H[1], H[2]);
+  for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) {
+    const u = (ax + 1) % 3, v = (ax + 2) % 3, base = p.length;
+    const gu = [-H[u], -H[u] + r, H[u] - r, H[u]], gv = [-H[v], -H[v] + r, H[v] - r, H[v]];
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+      const q = [0, 0, 0]; q[ax] = sg * H[ax]; q[u] = gu[a]; q[v] = gv[b];
+      const inn = q.map((c, k) => clamp(c, -(H[k] - r), H[k] - r)), nn = V.norm(V.sub(q, inn));
+      p.push(V.mad(inn, nn, r)); n.push(nn);
+    }
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const A = base + a * 4 + b, B = A + 4, C = B + 1, D = A + 1;
+      sg > 0 ? i.push(A, B, C, A, C, D) : i.push(A, C, B, A, D, C);
+    }
+  }
+  return { p, n, i };
+}
+function ico(sub = 2) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  let p = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(V.norm);
+  let i = [0,11,5,0,5,1,0,1,7,0,7,10,0,10,11,1,5,9,5,11,4,11,10,2,10,7,6,7,1,8,3,9,4,3,4,2,3,2,6,3,6,8,3,8,9,4,9,5,2,4,11,6,2,10,8,6,7,9,8,1];
+  for (let s = 0; s < sub; s++) {
+    const mem = {}, o = [];
+    const mid = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (mem[k] == null) { mem[k] = p.length; p.push(V.norm(V.add(p[a], p[b]))); } return mem[k]; };
+    for (let k = 0; k < i.length; k += 3) { const [a, b, c] = [i[k], i[k + 1], i[k + 2]], x = mid(a, b), y = mid(b, c), z = mid(c, a); o.push(a, x, z, b, y, x, c, z, y, x, y, z); }
+    i = o;
+  }
+  return { p, i };
+}
+function blob(sub, amp, freq, seed, sx = 1, sy = 1, sz = 1) {
+  const g = ico(sub);
+  g.p = g.p.map(q => { const k = 1 + (noise(q[0] * freq + seed, q[1] * freq + seed * 2, q[2] * freq) - .5) * 2 * amp; return [q[0] * k * sx, q[1] * k * sy, q[2] * k * sz]; });
+  return normals(g);
+}
+function torus(R, r, seg = 20, sd = 8) {
+  const p = [], i = [];
+  for (let a = 0; a < seg; a++) for (let b = 0; b < sd; b++) {
+    const A = a / seg * Math.PI * 2, B = b / sd * Math.PI * 2, q = R + r * Math.cos(B);
+    p.push([Math.cos(A) * q, Math.sin(A) * q, r * Math.sin(B)]);
+    const x = a * sd + b, y = (a + 1) % seg * sd + b, z = (a + 1) % seg * sd + (b + 1) % sd, w = a * sd + (b + 1) % sd;
+    i.push(x, y, z, x, z, w);
+  }
+  return normals({ p, i });
+}
+
+// ---------- mesh builder ----------
+// last vertex channel: >0 glows, <0 sways in the wind
+class Build {
+  constructor() { this.v = []; this.i = []; }
+  add(g, m, col, fx = 0) {
+    const base = this.v.length / 10;
+    const s = [0, 4, 8].map(k => m[k] * m[k] + m[k + 1] * m[k + 1] + m[k + 2] * m[k + 2]);
+    g.p.forEach((p, k) => {
+      const q = xf(m, p), n0 = g.n[k], a = n0[0] / s[0], b = n0[1] / s[1], c = n0[2] / s[2];
+      const n = V.norm([m[0] * a + m[4] * b + m[8] * c, m[1] * a + m[5] * b + m[9] * c, m[2] * a + m[6] * b + m[10] * c]);
+      const cc = typeof col === 'function' ? col(q, p) : col, f = typeof fx === 'function' ? fx(q) : fx;
+      this.v.push(q[0], q[1], q[2], n[0], n[1], n[2], cc[0], cc[1], cc[2], f);
+    });
+    for (const k of g.i) this.i.push(k + base);
+    return this;
+  }
+  rod(a, b, r1, r2, col, seg = 8, fx = 0) { return this.add(capsule(V.len(V.sub(b, a)), r1, r2, seg), along(a, b), col, fx); }
+  mesh() { return new Mesh(this.v, this.i); }
+}
+class Mesh {
+  constructor(v, i) {
+    this.count = i.length; this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(i), gl.STATIC_DRAW);
+    this.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.ib);
+    for (let k = 0; k < 5; k++) { gl.enableVertexAttribArray(4 + k); gl.vertexAttribPointer(4 + k, 4, gl.FLOAT, false, 80, k * 16); gl.vertexAttribDivisor(4 + k, 1); }
+    gl.bindVertexArray(null); this.n = 0;
+  }
+  instances(arr, usage = gl.DYNAMIC_DRAW) { gl.bindBuffer(gl.ARRAY_BUFFER, this.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), usage); this.n = arr.length / 20; return this; }
+  draw() { if (!this.n) return; gl.bindVertexArray(this.vao); gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0, this.n); }
+}
+class Batch {
+  constructor() { this.m = new Map(); }
+  add(mesh, mat, tint = [1, 1, 1, 1]) { let a = this.m.get(mesh); if (!a) this.m.set(mesh, a = []); a.push(...mat, ...tint); }
+  upload() { for (const [m, a] of this.m) m.instances(a); }
+  draw() { for (const m of this.m.keys()) m.draw(); }
+  clear() { this.m.clear(); }
+}
+
+// ---------- shaders ----------
+const SUN = V.norm([.62, .40, .42]);
+const COMMON = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+const vec3 SUN=vec3(${SUN.map(x => x.toFixed(5)).join(',')});
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return n2(p)*.5+n2(p*2.1+3.)*.27+n2(p*4.3+7.)*.15+n2(p*8.9+1.)*.08;}
+vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.93,.72,.52),vec3(.42,.58,.70),smoothstep(0.,.22,y));c=mix(c,vec3(.14,.29,.47),smoothstep(.15,.85,y));
+ float s=max(dot(d,SUN),0.);return c+vec3(1.,.55,.22)*(pow(s,6.)*.28+pow(s,60.)*.35);}
+vec3 tone(vec3 x){x*=.92;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(x,0.,1.),vec3(1./2.2));}`;
+const VS = `
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;layout(location=3) in float fx;
+layout(location=4) in mat4 M;layout(location=8) in vec4 tint;
+uniform mat4 VP;uniform float time;
+out vec3 vW,vN,vC,vL;out float vE,vA;
+void main(){vec4 w=M*vec4(p,1.);
+ if(fx<0.){float g=sin(time*1.7+w.x*.35+w.z*.22)+.4*sin(time*4.1+w.x*1.3);w.xz+=vec2(.8,.5)*g*-fx*.07;}
+ mat3 m=mat3(M);vec3 s=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+ vN=m*(n/s);vW=w.xyz;vC=c*tint.rgb;vL=p;vE=max(fx,0.);vA=tint.a;gl_Position=VP*w;}`;
+const FS = `
+in vec3 vW,vN,vC,vL;in float vE,vA;out vec4 o;
+uniform vec3 eye;uniform mat4 SM;uniform sampler2DShadow sh;uniform float ground;
+uniform vec4 lp[8];uniform vec3 lc[8];uniform int nl;
+float shadow(vec3 N){vec4 s=SM*vec4(vW+N*.05,1.);vec3 q=s.xyz*.5+.5;q.z-=.0009;
+ vec2 e=abs(q.xy-.5);float edge=smoothstep(.42,.49,max(e.x,e.y));if(edge>=1.)return 1.;
+ float a=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)a+=texture(sh,vec3(q.xy+vec2(x,y)*.00055,q.z));return mix(a/9.,1.,edge);}
+void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;
+ if(ground>.5){float k=fb(vW.xz*.9),f=n2(vW.xz*13.);a*=.70+.34*k+.24*f+.12*n2(vW.xz*41.);N=normalize(N+vec3(n2(vW.xz*3.)-.5,0.,n2(vW.zx*3.+9.)-.5)*.35);}
+ else{float k=n2(vL.xy*9.+vL.z*7.)*.6+n2(vL.zy*31.+vL.x*23.)*.4;a*=.84+.32*k;}
+ float nl0=max(dot(N,SUN),0.),s=nl0>0.?shadow(N):0.;
+ vec3 amb=mix(vec3(.20,.17,.13),vec3(.36,.46,.58),N.y*.5+.5);
+ vec3 L=amb+vec3(2.5,1.75,1.05)*nl0*s;
+ L+=vec3(1.,.6,.3)*pow(1.-max(dot(N,-D),0.),4.)*pow(max(dot(D,SUN),0.),2.)*.7;
+ for(int i=0;i<nl;i++){vec3 t=lp[i].xyz-vW;float q=length(t);float at=max(1.-q/lp[i].w,0.);L+=lc[i]*at*at*(max(dot(N,t/q),0.)*.8+.2);}
+ vec3 col=a*L+a*vE*3.;
+ float fog=1.-exp(-pow(d*.0088,1.7));vec3 fd=normalize(vec3(D.x,max(D.y,.03),D.z));
+ if(vE<=.01)col=mix(col,sky(fd)*.92,fog);
+ o=vec4(tone(col),vA);}`;
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const h = gl.createShader(t); gl.shaderSource(h, COMMON + s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h));
+    gl.attachShader(p, h);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const nm = gl.getActiveUniform(p, k).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u };
+}
+const pMain = program(VS, FS);
+const pShadow = program(VS, `in vec3 vW;void main(){}`);
+const pSky = program(`out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,.99999,1.);}`,
+  `in vec2 q;out vec4 o;uniform vec3 r,u,f;uniform float time;
+ void main(){vec3 d=normalize(f+r*q.x+u*q.y);vec3 c=sky(d);
+ if(d.y>.01){vec2 p=d.xz/(d.y+.12)*1.1+time*.006;float k=smoothstep(.48,.82,fb(p))*smoothstep(.02,.2,d.y);float l=fb(p+SUN.xz*.12);c=mix(c,mix(vec3(1.,.80,.62),vec3(.55,.53,.60),smoothstep(.4,.75,l)),k*.8);}
+ float s=max(dot(d,SUN),0.);c+=vec3(1.,.85,.6)*smoothstep(.9993,.9997,s)*4.;o=vec4(tone(c),1.);}`);
+const pPart = program(`layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform mat4 VP;uniform vec3 r,u;out vec2 q;out vec4 c;
+ void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;c=b;gl_Position=VP*vec4(a.xyz+(r*q.x+u*q.y)*a.w,1.);}`,
+  `in vec2 q;in vec4 c;out vec4 o;void main(){float d=1.-dot(q,q);if(d<=0.)discard;d*=d;float al=abs(c.a)*d;o=vec4(c.rgb*al,c.a<0.?0.:al);}`);
+
+// shadow map
+const SMS = 2048, SMR = 38, smTex = gl.createTexture(), smFb = gl.createFramebuffer();
+gl.bindTexture(gl.TEXTURE_2D, smTex);
+gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SMS, SMS);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+gl.bindFramebuffer(gl.FRAMEBUFFER, smFb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, smTex, 0);
+gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+const partVao = gl.createVertexArray(), partBuf = gl.createBuffer(), skyVao = gl.createVertexArray();
+gl.bindVertexArray(partVao); gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); gl.vertexAttribDivisor(k, 1); }
+gl.bindVertexArray(null);
+
+let resScale = Math.min(devicePixelRatio || 1, 1.5);
+// frame: {cam (world matrix), fov, time, terrain, statics, grass, scene, vm, ghost, lights, parts}
+function render(f) {
+  const W = Math.max(2, Math.round(canvas.clientWidth * resScale)), H = Math.max(2, Math.round(canvas.clientHeight * resScale));
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const asp = W / H, eye = [f.cam[12], f.cam[13], f.cam[14]], view = rigidInv(f.cam), VP = mul2(persp(f.fov, asp, .06, 420), view);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+  f.scene.upload();
+
+  // shadows, snapped to whole texels so edges don't crawl
+  const lx = V.norm(V.cross([0, 1, 0], SUN)), ly = V.cross(SUN, lx), fw = [-f.cam[8], 0, -f.cam[10]], tx = SMR * 2 / SMS;
+  let c = V.mad(eye, fw, SMR * .55); const cu = Math.round(V.dot(c, lx) / tx) * tx, cv = Math.round(V.dot(c, ly) / tx) * tx, cw = V.dot(c, SUN);
+  const lp = V.add(V.add(lx.map(x => x * cu), ly.map(x => x * cv)), SUN.map(x => x * (cw + 90)));
+  const SM = mul2(ortho(SMR, 1, 200), rigidInv([...lx, 0, ...ly, 0, ...SUN, 0, ...lp, 1]));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, smFb); gl.viewport(0, 0, SMS, SMS); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(pShadow.p); gl.uniformMatrix4fv(pShadow.u.VP, false, SM); gl.uniform1f(pShadow.u.time, f.time);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+  f.terrain.draw(); f.statics.forEach(m => m.draw()); f.scene.draw();
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+  const u = pMain.u; gl.useProgram(pMain.p);
+  gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform1f(u.time, f.time); gl.uniform3fv(u.eye, eye); gl.uniform1i(u.sh, 0);
+  const L = f.lights.slice(0, 8), a = new Float32Array(32), b = new Float32Array(24);
+  L.forEach((l, k) => { a.set([...l.p, l.r], k * 4); b.set(l.c, k * 3); });
+  gl.uniform4fv(u.lp, a); gl.uniform3fv(u.lc, b); gl.uniform1i(u.nl, L.length);
+  gl.uniform1f(u.ground, 1); f.terrain.draw();
+  gl.uniform1f(u.ground, 0); f.statics.forEach(m => m.draw()); f.scene.draw(); f.grass.draw();
+
+  const r = [f.cam[0], f.cam[1], f.cam[2]], up = [f.cam[4], f.cam[5], f.cam[6]], t = Math.tan(f.fov / 2);
+  gl.depthFunc(gl.LEQUAL); gl.useProgram(pSky.p); gl.bindVertexArray(skyVao);
+  gl.uniform3fv(pSky.u.r, r.map(x => x * t * asp)); gl.uniform3fv(pSky.u.u, up.map(x => x * t)); gl.uniform3fv(pSky.u.f, [-f.cam[8], -f.cam[9], -f.cam[10]]); gl.uniform1f(pSky.u.time, f.time);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.BLEND);
+  gl.useProgram(pMain.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); f.ghost.upload(); f.ghost.draw();
+  if (f.parts.length) {
+    gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pPart.p); gl.uniformMatrix4fv(pPart.u.VP, false, VP); gl.uniform3fv(pPart.u.r, r); gl.uniform3fv(pPart.u.u, up);
+    gl.bindVertexArray(partVao); gl.bindBuffer(gl.ARRAY_BUFFER, partBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f.parts), gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.parts.length / 8); gl.depthMask(true);
+  }
+  gl.disable(gl.BLEND);
+  if (f.vm.m.size) { // the gun gets its own depth range so it never pokes into walls
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(pMain.p); gl.uniformMatrix4fv(u.VP, false, mul2(persp(f.vmFov, asp, .01, 10), view));
+    f.vm.upload(); f.vm.draw();
+  }
+}
+</script>
+<script>
+// Procedural models: scenery, camp pieces, raiders, guns.
+'use strict';
+const rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => Math.pow(v / 255, 2.2));
+const vary = (c, k) => c.map(v => v * k);
+const WOOD = rgb(0x8a6340), WOOD_D = rgb(0x5d4129), CUT = rgb(0xc79c66), STEEL = rgb(0x4a4f55), DARK = rgb(0x26292c), CANVAS = rgb(0xb5a37a), ROPE = rgb(0xcdb589), STONE = rgb(0x8d8a82);
+const R = rng(7);
+
+function pineMesh(seed) {
+  const b = new Build(), r = rng(seed); b.add(lathe([[.34, -.8], [.24, .3], [.17, 3], [.03, 7.4]], 9), I(), rgb(0x5b4331));
+  const layers = 8;
+  for (let k = 0; k < layers; k++) {
+    const t = k / (layers - 1), y = 1.5 + t * 5.3, rad = lerp(1.95, .35, Math.pow(t, .85)), h = lerp(1.7, 1.25, t), seg = 16;
+    const g = lathe([[.02, h * .42], [rad * .55, h * .1], [rad, -h * .18], [rad * .62, h * .34], [rad * .28, h * .75], [.01, h * 1.15]], seg);
+    g.p = g.p.map((p, n) => { const j = n % seg, w = 1 + (j % 2 ? .13 : -.13) + (r() - .5) * .16; return [p[0] * w, p[1] - (j % 2 ? .1 : 0) * Math.hypot(p[0], p[2]) + (r() - .5) * .06, p[2] * w]; });
+    normals(g); const c = rgb([0x3f5a35, 0x486639, 0x35502f][k % 3]);
+    b.add(g, mm(T((r() - .5) * .14, y, (r() - .5) * .14), RY(r() * 6)), (q, p) => vary(c, .62 + .75 * Math.hypot(p[0], p[2]) / rad), q => -.12 * q[1]);
+  }
+  return b.mesh();
+}
+function oakMesh(seed) {
+  const b = new Build(), r = rng(seed); b.add(lathe([[.42, -.8], [.27, .5], [.21, 2.4], [.12, 3.8]], 9), I(), rgb(0x6a5140));
+  for (let k = 0; k < 7; k++) {
+    const a = k * 2.4, d = k ? 1.15 : 0, p = [Math.cos(a) * d, 3.7 + (k ? r() * 1.2 : 1.3), Math.sin(a) * d], s = 1.05 + r() * .5;
+    b.rod([0, 2.1, 0], p, .1, .05, rgb(0x6a5140), 6);
+    const c = rgb([0xa07a35, 0x8c8138, 0xb06a2c][(k + seed) % 3]);
+    b.add(blob(3, .30, 3.2, k * 9 + seed, s, s * .8, s), T(...p), (q, l) => vary(c, .7 + .4 * (l[1] / s + .5)), -.4);
+  }
+  return b.mesh();
+}
+const rockMesh = s => new Build().add(blob(3, .34, 1.5, s * 13, 1, .72, .9), I(), (q, l) => l[1] > .35 ? rgb(0x7b8062) : vary(STONE, .8 + .3 * noise(l[0] * 3, l[1] * 3, l[2] * 3))).mesh();
+function grassMesh() {
+  const v = [], idx = [], r = rng(3);
+  for (let k = 0; k < 7; k++) {
+    const a = r() * 6.28, ox = (r() - .5) * .4, oz = (r() - .5) * .4, h = .2 + r() * .24, w = .022, lean = .06 + r() * .16, c = Math.cos(a), s = Math.sin(a), b = v.length / 10;
+    for (const [x, y, l] of [[-w, 0, 0], [w, 0, 0], [-w * .7, h * .6, lean * .4], [w * .7, h * .6, lean * .4], [0, h, lean]]) { const t = .55 + .75 * y / h; v.push(ox + c * x - s * l, y, oz + s * x + c * l, -s * .25, .95, c * .25, t, t, t * .9, -y * 1.6); }
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4);
+  }
+  return new Mesh(v, idx);
+}
+
+// ---------- camp pieces. Origin is the centre of the base; boxes = [cx,cy,cz, hx,hy,hz] ----------
+function blockMesh() { // mortared field-stone block rather than a flat cube
+  const b = new Build(); b.add(rbox(.95, .97, .95, .1), T(0, .5, 0), rgb(0x6f6a60)); b.add(rbox(.9, 1.2, .9, .1), T(0, -.55, 0), rgb(0x5d584f));
+  const r = rng(11);
+  for (const [ax, sg] of [[0, 1], [0, -1], [2, 1], [2, -1]]) for (let y = 0; y < 3; y++) {
+    const cut = .28 + r() * .44, y0 = .17 + y * .33;
+    for (const [a, z] of [[0, cut], [cut, 1]]) {
+      const w = z - a, m = (a + z) / 2 - .5, p = ax ? [m, y0, sg * .45] : [sg * .45, y0, m];
+      b.add(rbox(ax ? w - .03 : .14, .3, ax ? .14 : w - .03, .055), T(...p), vary(STONE, .8 + r() * .4));
+    }
+  }
+  for (const [x, z, w, d] of [[-.24, -.2, .48, .55], [.25, -.27, .46, .42], [.24, .22, .48, .5], [-.25, .29, .46, .38]]) b.add(rbox(w, .12, d, .05), T(x, .95, z), vary(STONE, .88 + r() * .35));
+  return b.mesh();
+}
+function sandbagMesh() {
+  const b = new Build(), r = rng(5);
+  for (let y = 0; y < 4; y++) { const n = y % 2 ? 3 : 4; for (let k = 0; k < n; k++) for (const z of y < 3 ? [-.17, .17] : [0])
+    b.add(blob(2, .12, 2, k + y * 5 + z, .29, .145, .2), mm(T((k - (n - 1) / 2) * .5, .1 + y * .225, z), RY((r() - .5) * .22), RZ((r() - .5) * .1)), vary(rgb(0xb09a6c), .8 + r() * .35)); }
+  b.add(rbox(1.9, .8, .6, .1), T(0, -.4, 0), rgb(0x6d5f45));
+  return b.mesh();
+}
+function wallMesh() {
+  const b = new Build(), r = rng(9);
+  for (let k = 0; k < 10; k++) {
+    const x = -1.35 + k * .3, h = 2.3 + r() * .12, w = .145 + r() * .02, c = vary(WOOD, .75 + r() * .45);
+    b.add(lathe([[w, -1.3], [w * 1.03, .6], [w * .96, h - .22], [w * .96, h - .22], [.02, h + .1]], 9), mm(T(x, 0, (r() - .5) * .04), RY(r() * 6)), (q) => q[1] > h - .15 ? CUT : c);
+  }
+  for (const y of [.65, 1.7]) { b.rod([-1.46, y, .17], [1.46, y + .04, .17], .065, .06, WOOD_D); for (let k = 0; k < 5; k++) b.add(torus(.11, .02, 10, 5), mm(T(-1.2 + k * .6, y + .02, .13), RY(1.57)), ROPE); }
+  return b.mesh();
+}
+function stairsMesh() {
+  const b = new Build(), r = rng(21);
+  for (let k = 0; k < 6; k++) { const y = (k + 1) * .4, z = 1.25 - k * .5; b.add(rbox(1.96, .1, .56, .03), T(0, y - .05, z), vary(CUT, .62 + r() * .25)); }
+  for (const x of [-.86, .86]) { b.rod([x, -.1, 1.5], [x, 2.15, -1.4], .09, .09, WOOD_D); for (const z of [.4, -.5, -1.3]) b.rod([x, -1.2, z], [x, (1.5 - z) * .8 - .25, z], .08, .07, WOOD); }
+  return b.mesh();
+}
+function deckMesh() {
+  const b = new Build(), r = rng(31);
+  for (let k = 0; k < 10; k++) b.add(rbox(2.98, .1, .28, .03), T(0, 2.35, -1.35 + k * .3), vary(CUT, .58 + r() * .3));
+  for (const x of [-1.35, 1.35]) { b.rod([x, 2.22, -1.45], [x, 2.22, 1.45], .09, .09, WOOD_D); for (const z of [-1.35, 1.35]) { b.rod([x, -1.3, z], [x, 2.2, z], .12, .1, WOOD); b.rod([x, 1.5, z], [x * .55, 2.2, z], .05, .05, WOOD_D, 6); } }
+  return b.mesh();
+}
+function tentMesh() {
+  const b = new Build(), W = 1.25, H = 1.75, D = 1.4, N = 10, sheet = (sx) => {
+    const p = [], i = [];
+    for (let a = 0; a <= N; a++) for (let k = 0; k <= N; k++) { const u = a / N, v = k / N, sag = Math.sin(u * Math.PI) * .13 + Math.sin(v * Math.PI * 3) * .018; p.push([sx * (W * u + .02) - sx * sag, H * (1 - u) - sag * .5, lerp(-D, D, v)]); }
+    for (let a = 0; a < N; a++) for (let k = 0; k < N; k++) { const x = a * (N + 1) + k, y = x + N + 1; sx > 0 ? i.push(x, x + 1, y + 1, x, y + 1, y) : i.push(x, y + 1, x + 1, x, y, y + 1); }
+    return normals({ p, i });
+  };
+  const stripe = q => vary(Math.abs(q[2]) > 1.2 ? rgb(0x8d5f3a) : CANVAS, .85 + .25 * q[1] / H);
+  b.add(sheet(1), I(), stripe); b.add(sheet(-1), I(), stripe);
+  b.add(normals({ p: [[-W, 0, -D + .03], [0, H, -D + .03], [W, 0, -D + .03]], i: [0, 1, 2] }), I(), vary(CANVAS, .7));
+  for (const z of [-D, D]) b.rod([0, -.3, z], [0, H + .12, z], .035, .03, WOOD_D);
+  b.rod([0, H, -D], [0, H, D], .03, .03, WOOD_D);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) b.rod([x * .9, .55, z * D], [x * 1.5, 0, z * 1.6], .01, .01, ROPE, 5);
+  b.add(rbox(.75, .16, 1.9, .07), T(-.4, .1, -.1), rgb(0x46614f)); b.add(rbox(.55, .16, .35, .07), T(-.4, .22, -.85), rgb(0xc9bd9d));
+  return b.mesh();
+}
+function fireMesh() {
+  const b = new Build(), r = rng(4);
+  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; b.add(blob(2, .25, 2, k * 3, .17, .13, .14), mm(T(Math.cos(a) * .52, .05, Math.sin(a) * .52), RY(-a)), vary(STONE, .7 + r() * .4)); }
+  for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; b.rod([Math.cos(a) * .4, .05, Math.sin(a) * .4], [Math.cos(a) * -.05, .42, Math.sin(a) * -.05], .06, .05, rgb(0x3b2a1d)); }
+  b.add(blob(2, .3, 3, 2, .26, .08, .26), T(0, .06, 0), rgb(0xff5a14), .8);
+  return b.mesh();
+}
+function crateMesh() {
+  const b = new Build(), G = rgb(0x566144), Y = rgb(0xd0a63c); b.add(rbox(1, .5, .62, .05), T(0, .28, 0), G); b.add(rbox(1.04, .13, .66, .045), T(0, .58, 0), vary(G, .82));
+  for (const x of [-.34, .34]) b.add(rbox(.07, .67, .69, .02), T(x, .32, 0), vary(G, .55));
+  b.add(rbox(.3, .14, .02, .005), T(0, .32, .315), Y); for (const x of [-.53, .53]) b.add(torus(.08, .018, 12, 6), mm(T(x, .38, 0), RY(1.57)), ROPE);
+  for (let k = 0; k < 4; k++) b.add(cyl(.028, .15, 8, .02), T(-.2 + k * .07, .64, .1), Y);
+  return b.mesh();
+}
+const stairBoxes = [...Array(6)].map((_, k) => [0, (k + 1) * .2, 1.25 - k * .5, 1, (k + 1) * .2, .25]);
+const PIECES = [
+  { id: 'block', name: 'Stone block', use: 'Stacks', cost: 5, w: 1, h: 1, d: 1, hp: 220, mesh: blockMesh(), boxes: [[0, .5, 0, .5, .5, .5]], grid: 1 },
+  { id: 'bags', name: 'Sandbags', use: 'Low cover', cost: 8, w: 2, h: .9, d: .7, hp: 260, mesh: sandbagMesh(), boxes: [[0, .45, 0, 1, .45, .33]], grid: 1 },
+  { id: 'wall', name: 'Log wall', use: 'Full cover', cost: 12, w: 3, h: 2.4, d: .4, hp: 300, mesh: wallMesh(), boxes: [[0, 1.2, 0, 1.5, 1.2, .18]], grid: 1 },
+  { id: 'stairs', name: 'Steps', use: 'Climb', cost: 14, w: 2, h: 2.4, d: 3, hp: 200, mesh: stairsMesh(), boxes: stairBoxes, grid: 1 },
+  { id: 'deck', name: 'Lookout', use: 'High ground', cost: 25, w: 3, h: 2.4, d: 3, hp: 320, mesh: deckMesh(), grid: 1,
+    boxes: [[0, 2.3, 0, 1.5, .1, 1.5], ...[-1, 1].flatMap(x => [-1, 1].map(z => [x * 1.35, 1.1, z * 1.35, .12, 1.1, .12]))] },
+  { id: 'tent', name: 'Tent', use: 'One respawn', cost: 40, w: 3, h: 1.8, d: 3, hp: 160, mesh: tentMesh(), boxes: [[-.95, .45, 0, .2, .45, 1.4], [.95, .45, 0, .2, .45, 1.4], [0, .8, -1.38, 1, .8, .05], [0, 1.6, 0, .25, .15, 1.4]] },
+  { id: 'fire', name: 'Campfire', use: 'Heals nearby', cost: 15, w: 1, h: .4, d: 1, hp: 120, mesh: fireMesh(), boxes: [[0, .15, 0, .4, .15, .4]] },
+  { id: 'crate', name: 'Ammo crate', use: 'Refills ammo', cost: 20, w: 1, h: .65, d: .9, hp: 160, mesh: crateMesh(), boxes: [[0, .32, 0, .5, .32, .33]] },
+];
+
+// ---------- raiders (face -z) ----------
+const BOOT = rgb(0x2c2622);
+function gunProp(b, o) { const at = (x, y, z) => T(o[0] + x, o[1] + y, o[2] + z); b.add(rbox(.05, .09, .42, .015), at(0, 0, 0), DARK); b.add(rbox(.04, .19, .07, .012), mm(at(0, -.12, -.06), RX(.2)), STEEL); b.add(rbox(.045, .1, .24, .02), at(0, -.03, .3), WOOD_D); b.rod([o[0], o[1] + .01, o[2] - .2], [o[0], o[1] + .01, o[2] - .52], .016, .014, STEEL); }
+function raider({ coat, pants, vest, mask, hat, melee, heavy }) {
+  const strap = vary(vest, .55), glove = rgb(0x2a2623), fold = c => q => vary(c, .82 + .36 * noise(q[0] * 14, q[1] * 22, q[2] * 14)), torso = new Build(), head = new Build(), arms = new Build();
+  // jacket with a flared hem, plate vest, pouches, belt, pack
+  torso.add(lathe([[.205, -.16], [.19, -.02], [.165, .08], [.185, .26], [.2, .4], [.15, .5], [.075, .56], [.001, .57]], 14), S(1.12, 1, .82), fold(coat));
+  torso.add(rbox(.37, .33, .33, .07), T(0, .29, 0), vest).add(rbox(.39, .055, .35, .02), T(0, .02, 0), strap).add(rbox(.07, .05, .02, .008), T(0, .02, -.175), CUT);
+  for (const x of [-.12, 0, .12]) torso.add(rbox(.095, .13, .07, .02), T(x, .2, -.18), strap);
+  for (const x of [-.12, .12]) torso.add(rbox(.06, .05, .3, .02), T(x, .47, 0), strap);
+  torso.add(rbox(.3, .36, .17, .06), T(0, .31, .23), vary(vest, .8)).add(capsule(.24, .055), mm(T(-.12, .53, .24), RZ(-Math.PI / 2)), vary(coat, .75)).add(torus(.085, .04, 14, 7), mm(T(0, .54, 0), RX(1.57)), mask);
+  head.add(blob(3, .03, 2, 1, .122, .155, .138), T(0, .11, 0), fold(mask));
+  if (heavy) head.add(lathe([[.17, -.03], [.178, .12], [.17, .22], [.11, .3], [.001, .325]], 14), I(), STEEL).add(rbox(.23, .03, .05, .01), T(0, .13, -.155), rgb(0xff7a2a), .6);
+  else { head.add(rbox(.235, .07, .06, .028), T(0, .14, -.112), rgb(0x17191b)).add(rbox(.09, .038, .02, .01), T(-.052, .142, -.142), rgb(0xd98a3a)).add(rbox(.09, .038, .02, .01), T(.052, .142, -.142), rgb(0xd98a3a));
+    head.add(melee ? lathe([[.14, .14], [.15, .19], [.125, .27], [.06, .31], [.001, .315]], 14) : lathe([[.17, .15], [.172, .2], [.14, .28], [.07, .325], [.001, .335]], 14), I(), hat); }
+  const limb = (s, e, w) => arms.rod([s * .23, 0, 0], e, .078, .064, coat).rod(e, w, .06, .05, vary(coat, .9)).add(blob(1, .1, 2, 3, .056, .056, .062), T(...w), glove).add(blob(2, .05, 2, 2, .095, .075, .095), T(s * .235, .02, 0), vest);
+  if (melee) { limb(1, [.3, -.2, -.14], [.24, .02, -.36]); limb(-1, [-.3, -.22, -.12], [-.2, -.08, -.38]); arms.rod([.24, -.12, -.33], [.24, .55, -.5], .02, .024, WOOD_D).add(rbox(.035, .15, .24, .012), mm(T(.24, .5, -.55), RX(.2)), STEEL); }
+  else { limb(1, [.27, -.24, -.12], [.09, -.17, -.32]); limb(-1, [-.24, -.2, -.2], [.06, -.12, -.54]); gunProp(arms, [.08, -.06, -.36]); }
+  return { torso: torso.mesh(), head: head.mesh(), arms: arms.mesh(),
+    thigh: new Build().rod([0, 0, 0], [0, -.4, 0], .105, .08, fold(pants)).add(rbox(.06, .15, .12, .02), T(.085, -.2, 0), vary(pants, .75)).mesh(),
+    shin: new Build().rod([0, 0, 0], [0, -.22, 0], .08, .075, fold(pants)).rod([0, -.2, 0], [0, -.36, 0], .078, .068, BOOT).add(rbox(.125, .1, .27, .04), T(0, -.4, -.05), BOOT).add(rbox(.125, .13, .07, .03), T(0, -.02, -.06), DARK).mesh() };
+}
+const RAIDERS = {
+  gun: raider({ coat: rgb(0x55583f), pants: rgb(0x4a4438), vest: rgb(0x6b5a3e), mask: rgb(0x2f3432), hat: rgb(0x474c39) }),
+  rush: raider({ coat: rgb(0x7d2f25), pants: rgb(0x36383c), vest: rgb(0x3d3a36), mask: rgb(0x26282b), hat: rgb(0x9a3b28), melee: true }),
+  heavy: raider({ coat: rgb(0x34393f), pants: rgb(0x2b2d31), vest: rgb(0x565c62), mask: rgb(0x222427), heavy: true }),
+};
+
+// ---------- first-person guns (barrel along -z, sight line at y = sight) ----------
+const GLOVE = rgb(0x3b3a33), SLEEVE = rgb(0x474d37);
+function hand(b, from, to, k = 1) { const cuff = V.add(to, V.sub(from, to).map(v => v * .22)); b.rod(from, cuff, .058, .046, SLEEVE, 12).rod(cuff, V.add(cuff, V.sub(from, to).map(v => v * .05)), .05, .05, vary(SLEEVE, .6), 12).rod(cuff, to, .036, .034, GLOVE, 10); b.add(rbox(.075 * k, .06, .095, .026), T(...to), GLOVE); for (let f = 0; f < 4; f++) b.rod([to[0] - .034 * k, to[1] + .012, to[2] - .036 + f * .023], [to[0] - .012 * k, to[1] + .047, to[2] - .036 + f * .023], .0125, .011, GLOVE, 7); }
+function rifleMesh() {
+  const b = new Build(), tan = rgb(0x8d7a57);
+  b.add(rbox(.052, .066, .25, .012), T(0, 0, 0), DARK).add(rbox(.046, .05, .2, .012), T(0, -.035, .02), vary(DARK, 1.4));
+  b.add(rbox(.056, .062, .25, .016), T(0, .003, -.24), tan); for (let k = 0; k < 5; k++) for (const s of [-1, 1]) b.add(rbox(.006, .014, .03, .003), T(s * .0285, .006, -.15 - k * .045), DARK);
+  b.rod([0, .004, -.35], [0, .004, -.52], .0115, .0115, STEEL, 12); b.add(cyl(.019, .075, 12), mm(T(0, .004, -.5), RX(-Math.PI / 2)), DARK);
+  b.add(rbox(.024, .012, .36, .003), T(0, .038, -.12), DARK); for (let k = 0; k < 12; k++) b.add(rbox(.026, .006, .012, .002), T(0, .045, .04 - k * .028), STEEL);
+  for (let k = 0; k < 4; k++) b.add(rbox(.032, .05, .062, .008), mm(T(0, -.075 - k * .038, -.045 - k * k * .004), RX(.1 + k * .07)), vary(tan, .8));
+  b.add(rbox(.036, .1, .045, .014), mm(T(0, -.088, .085), RX(-.35)), DARK); b.add(torus(.026, .004, 14, 6), mm(T(0, -.055, .035), RY(1.57)), DARK);
+  b.rod([0, .008, .12], [0, .004, .25], .017, .017, STEEL, 10); b.add(rbox(.042, .1, .13, .018), T(0, -.02, .28), tan);
+  // open ring sight
+  b.add(rbox(.03, .022, .07, .006), T(0, .055, -.02), DARK); b.add(torus(.0245, .0035, 28, 8), T(0, .092, -.035), DARK); b.add(torus(.0245, .003, 28, 8), T(0, .092, -.005), DARK); b.add(rbox(.012, .012, .035, .003), T(0, .067, -.02), DARK);
+  hand(b, [.13, -.25, .33], [.012, -.09, .09]); hand(b, [-.22, -.27, .05], [-.008, -.045, -.24]);
+  const m = b.mesh(); m.sight = .092; m.muzzle = [0, .004, -.58]; return m;
+}
+function shotgunMesh() {
+  const b = new Build(), w = rgb(0x7d4a2a);
+  b.add(rbox(.05, .072, .24, .014), T(0, 0, 0), STEEL); b.rod([0, .018, -.1], [0, .018, -.56], .0165, .0165, DARK, 14); b.rod([0, -.018, -.1], [0, -.018, -.5], .0145, .0145, STEEL, 12);
+  b.add(rbox(.056, .052, .17, .02), T(0, -.02, -.27), w); for (let k = 0; k < 5; k++) b.add(rbox(.06, .035, .009, .004), T(0, -.02, -.2 - k * .032), vary(w, .6));
+  b.add(rbox(.04, .075, .13, .02), mm(T(0, -.04, .16), RX(-.32)), w); b.add(rbox(.044, .105, .2, .022), T(0, -.055, .3), w); b.add(rbox(.046, .11, .02, .008), T(0, -.055, .405), DARK);
+  b.add(torus(.026, .004, 14, 6), mm(T(0, -.055, .05), RY(1.57)), DARK); b.add(rbox(.004, .012, .008, .002), T(0, .04, -.55), CUT, 1); b.add(rbox(.02, .006, .2, .002), T(0, .038, .0), DARK);
+  for (let k = 0; k < 4; k++) b.add(cyl(.011, .05, 10), mm(T(-.033, -.03, -.06 + k * .03)), rgb(0xa8322a));
+  hand(b, [.13, -.27, .36], [.01, -.07, .14]); hand(b, [-.22, -.28, .02], [-.006, -.06, -.27]);
+  const m = b.mesh(); m.sight = .058; m.muzzle = [0, .018, -.58]; return m;
+}
+function smgMesh() { // short, with a big drum so the extra ammo is obvious
+  const b = new Build(), body = rgb(0x59646a), grip = rgb(0x7d4a2a);
+  b.add(rbox(.054, .07, .27, .016), T(0, 0, 0), body).add(rbox(.048, .04, .2, .012), T(0, -.04, .02), DARK);
+  b.rod([0, .004, -.12], [0, .004, -.33], .024, .024, DARK, 14); for (let k = 0; k < 5; k++) b.add(torus(.0245, .004, 14, 6), T(0, .004, -.16 - k * .035), STEEL);
+  b.rod([0, .004, -.33], [0, .004, -.4], .013, .013, STEEL, 12).add(cyl(.02, .05, 12), mm(T(0, .004, -.38), RX(-Math.PI / 2)), DARK);
+  b.add(cyl(.078, .062, 22), mm(T(0, -.115, -.031), RX(Math.PI / 2), T(0, -.031, 0)), STEEL).add(cyl(.05, .07, 18), mm(T(0, -.115, -.031), RX(Math.PI / 2), T(0, -.035, 0)), DARK).add(rbox(.034, .05, .05, .008), T(0, -.055, -.031), DARK);
+  b.add(rbox(.036, .1, .045, .014), mm(T(0, -.09, .095), RX(-.35)), grip).add(torus(.026, .004, 14, 6), mm(T(0, -.055, .045), RY(1.57)), DARK);
+  b.rod([-.018, .012, .13], [-.018, .004, .29], .007, .007, STEEL, 8).rod([.018, .012, .13], [.018, .004, .29], .007, .007, STEEL, 8).add(rbox(.05, .1, .022, .01), T(0, -.025, .295), grip);
+  b.add(rbox(.024, .012, .24, .003), T(0, .04, -.01), DARK).add(rbox(.03, .022, .06, .006), T(0, .055, -.02), DARK).add(torus(.0245, .0035, 28, 8), T(0, .092, -.02), DARK).add(rbox(.012, .012, .03, .003), T(0, .067, -.02), DARK);
+  hand(b, [.13, -.25, .34], [.012, -.09, .1]); hand(b, [-.22, -.27, .08], [-.01, -.045, -.2]);
+  const m = b.mesh(); m.sight = .092; m.muzzle = [0, .004, -.44]; return m;
+}
+// loot = ammo per kill, refill = ammo per crate tick
+const GUNS = [
+  { name: 'Scout SMG', mesh: smgMesh(), mag: 60, reserve: 360, max: 540, rate: .078, dmg: 17, head: 2, pellets: 1, spread: .025, ads: .003, kick: .0075, auto: true, reload: 2, zoom: .7, loot: 14, refill: 30, snd: 'smg' },
+  { name: 'Ranger rifle', mesh: rifleMesh(), mag: 30, reserve: 150, max: 240, rate: .098, dmg: 30, head: 2.4, pellets: 1, spread: .021, ads: .0016, kick: .0125, auto: true, reload: 1.75, zoom: .62, loot: 8, refill: 15, snd: 'rifle' },
+  { name: 'Trail shotgun', mesh: shotgunMesh(), mag: 6, reserve: 30, max: 48, rate: .72, dmg: 19, head: 1.5, pellets: 9, spread: .052, ads: .036, kick: .05, auto: false, reload: 2.2, zoom: .8, loot: 1, refill: 3, snd: 'shotgun' },
+];
+const tracerMesh = new Build().add(rbox(1, 1, 1, .2), I(), rgb(0xffc36b), 2.5).mesh();
+const grenadeMesh = new Build().add(blob(2, .03, 2, 1, .07, .09, .07), I(), rgb(0x4d5a3a)).add(cyl(.025, .05, 8), T(0, .07, 0), STEEL).mesh();
+const flameMesh = new Build().add(lathe([[.001, 0], [.16, .08], [.19, .2], [.11, .42], [.001, .68]], 9), I(), q => q[1] < .3 ? rgb(0xffb340) : rgb(0xff5a18), 1.3).mesh();
+</script>
+<script>
+// Holdout: world, player, raiders, camp building, HUD.
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+
+// ---------- world ----------
+const HALF = 130, EDGE = 88, GN = HALF * 2 + 1, hgt = new Float32Array(GN * GN);
+function rawHeight(x, z) {
+  const d = Math.hypot(x, z);
+  let h = (fbm(x * .022 + 9, z * .022 + 4) - .47) * 13 * smooth(16, 55, d) + (noise(x * .11, z * .11, 3) - .5) * .5 * smooth(9, 26, d);
+  return h + Math.pow(smooth(78, 132, d), 1.3) * (20 + 15 * noise(x * .03, z * .03, 8));
+}
+for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) hgt[j * GN + i] = rawHeight(i - HALF, j - HALF);
+function groundY(x, z) {
+  const u = clamp(x + HALF, 0, GN - 1.001), v = clamp(z + HALF, 0, GN - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * GN + i;
+  return lerp(lerp(hgt[k], hgt[k + 1], a), lerp(hgt[k + GN], hgt[k + GN + 1], a), b);
+}
+const slopeN = (x, z) => V.norm([groundY(x - .7, z) - groundY(x + .7, z), 1.4, groundY(x, z - .7) - groundY(x, z + .7)]);
+function groundCol(x, z, ny) {
+  const d = Math.hypot(x, z), path = Math.abs(z - Math.sin(x * .06) * 9 - x * .15) + (noise(x * .3, z * .3) - .5) * 2.5;
+  const dirt = Math.max(1 - smooth(5, 11, d + (noise(x * .35, z * .35, 2) - .5) * 6), (1 - smooth(.9, 2.6, path)) * .85), n = fbm(x * .05, z * .05);
+  let c = [0, 1, 2].map(k => lerp(rgb(0x55683c)[k], rgb(0x7f8049)[k], smooth(.35, .62, n)));
+  c = c.map((v, k) => lerp(v, rgb(0x7a6850)[k], dirt)); const rock = 1 - smooth(.72, .86, ny);
+  return { c: c.map((v, k) => lerp(v, rgb(0x7f7768)[k], rock)), bare: Math.max(dirt, rock) };
+}
+const terrain = (() => {
+  const v = [], i = [];
+  for (let b = 0; b < GN; b++) for (let a = 0; a < GN; a++) { const x = a - HALF, z = b - HALF, n = slopeN(x, z), { c } = groundCol(x, z, n[1]); v.push(x, hgt[b * GN + a], z, ...n, ...c, 0); }
+  for (let b = 0; b < GN - 1; b++) for (let a = 0; a < GN - 1; a++) { const k = b * GN + a; i.push(k, k + GN, k + 1, k + 1, k + GN, k + GN + 1); }
+  return new Mesh(v, i).instances([...I(), 1, 1, 1, 1], gl.STATIC_DRAW);
+})();
+const scenery = [], statics = [];
+const box = (x, y, z, hx, hy, hz, o = {}) => ({ min: [x - hx, y - hy, z - hz], max: [x + hx, y + hy, z + hz], ...o });
+(() => {
+  const r = rng(42), trees = [pineMesh(1), pineMesh(2), pineMesh(3), oakMesh(1), oakMesh(2)], rocks = [rockMesh(1), rockMesh(2), rockMesh(3)], out = new Map(), used = [];
+  const put = (m, mat, t) => { if (!out.has(m)) out.set(m, []); out.get(m).push(...mat, ...t); };
+  let made = 0;
+  for (let k = 0; k < 6000 && made < 300; k++) {
+    const a = r() * 6.283, d = 21 + Math.sqrt(r()) * 104, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (d < 80 && noise(x * .05, z * .05, 20) < .5 && r() > .12) continue;
+    if (used.some(u => Math.hypot(u[0] - x, u[1] - z) < 3.4)) continue;
+    used.push([x, z]); made++; const y = groundY(x, z), s = .85 + r() * .75, g = .85 + r() * .3;
+    put(trees[r() < .78 ? r() * 3 | 0 : 3 + (r() * 2 | 0)], mm(T(x, y - .1, z), RY(r() * 6), S(s, s * (.9 + r() * .25), s)), [g, g, g, 1]);
+    if (d < EDGE + 4) scenery.push(box(x, y + 2, z, .24 * s, 3, .24 * s));
+  }
+  for (let k = 0; k < 95; k++) {
+    const a = r() * 6.283, d = 17 + Math.sqrt(r()) * 100, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .4 + r() * r() * 2.1, y = groundY(x, z);
+    if (used.some(u => Math.hypot(u[0] - x, u[1] - z) < 1.4 + s)) continue;
+    put(rocks[k % 3], mm(T(x, y + s * .15, z), RY(r() * 6), S(s, s * (.8 + r() * .5), s)), [1, 1, 1, 1]);
+    if (d < EDGE + 4) scenery.push(box(x, y + s * .2, z, s * .74, s * .62, s * .7));
+  }
+  for (const [m, a] of out) statics.push(m.instances(a, gl.STATIC_DRAW));
+})();
+const grass = (() => {
+  const r = rng(77), a = [];
+  for (let k = 0; k < 26000; k++) {
+    const t = r() * 6.283, d = 4 + Math.sqrt(r()) * 86, x = Math.cos(t) * d, z = Math.sin(t) * d, n = slopeN(x, z), { c, bare } = groundCol(x, z, n[1]);
+    if (bare > .35 || noise(x * .16, z * .16, 6) + r() * .4 < .42) continue;
+    const s = .7 + r() * .9, g = 1.05 + r() * .4; a.push(...mm(T(x, groundY(x, z) - .02, z), RY(r() * 6), S(s, s * (.8 + r() * .5), s)), c[0] * g, c[1] * g * 1.05, c[2] * g, 1);
+  }
+  return grassMesh().instances(a, gl.STATIC_DRAW);
+})();
+
+// ---------- state ----------
+let mode = 'menu', sandbox = false, time = 0, noLock = false;
+let camp = [], solids = scenery.slice(), raiders = [], bullets = [], nades = [], parts = [], kills = 0, wave = 0, phase = 'prep', phaseT = 0, toSpawn = 0, spawnT = 0, supplies = 0;
+let build = { on: false, sel: 0, rot: 0, spot: null }, flash = 0;
+const P = { x: 0, y: 0, z: 5, vy: 0, yaw: 0, pitch: 0, hp: 100, hurtT: 9, r: .32, h: 1.8, eye: 1.64, ground: true, gun: 0, ammo: [], fire: 0, reload: 0, swap: 0, ads: 0, bloom: 0, kick: 0, back: 0, bob: 0, move: 0, sprint: false, crouch: false, nades: 2, shake: 0, sway: [0, 0], lower: 0, supplyT: 0, vx: 0, vz: 0 };
+const keys = {}, mouse = { l: false, r: false, lp: false };
+const eyePos = () => [P.x, P.y + P.eye, P.z];
+const fwd = (y = P.yaw, p = P.pitch) => [-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)];
+
+// ---------- sound (all synthesised) ----------
+let ac, master, nbuf;
+function audioOn() {
+  if (ac) { ac.resume(); return; }
+  try { ac = new AudioContext(); } catch { return; }
+  master = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .55; master.connect(g).connect(ac.destination);
+  nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const w = ac.createBufferSource(), f = ac.createBiquadFilter(), wg = ac.createGain(); w.buffer = nbuf; w.loop = true; f.type = 'lowpass'; f.frequency.value = 330; wg.gain.value = .045; w.connect(f).connect(wg).connect(master); w.start();
+}
+function hiss(vol, freq, dur, type = 'lowpass', q = .8, end = freq * .25) {
+  if (!ac || vol < .004) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nbuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, end), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f).connect(g).connect(master); s.start(t, rnd(1.4), dur + .05);
+}
+function tone(vol, f0, f1, dur, type = 'sine', delay = 0) {
+  if (!ac || vol < .004) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+}
+const far = p => 1 / (1 + V.len(V.sub(p, eyePos())) * .09);
+const snd = {
+  rifle: (v = 1) => { hiss(.75 * v, 5200, .16); hiss(.35 * v, 900, .4); tone(.6 * v, 170, 42, .13); },
+  smg: () => { hiss(.5, 6200, .1); hiss(.2, 1100, .22); tone(.38, 230, 70, .08); },
+  shotgun: (v = 1) => { hiss(1 * v, 3600, .3); hiss(.5 * v, 600, .6); tone(.9 * v, 120, 32, .24); },
+  hit: () => tone(.14, 1900, 1500, .04, 'square'), head: () => { tone(.2, 2600, 1900, .07, 'square'); }, kill: () => { tone(.22, 900, 420, .13, 'triangle'); },
+  click: () => hiss(.22, 3000, .04, 'bandpass', 3), step: () => hiss(.075, rnd(420, 640), .09), place: () => { hiss(.45, 800, .1); tone(.4, 150, 65, .12); },
+  thud: v => { hiss(.4 * v, 1200, .09); tone(.25 * v, 210, 90, .07); }, hurt: () => { hiss(.35, 700, .18); tone(.3, 130, 60, .16); },
+  boom: v => { hiss(1.4 * v, 1500, .9); tone(1.3 * v, 95, 22, .7); }, horn: () => { tone(.22, 196, 190, .9, 'sawtooth'); tone(.18, 294, 285, .9, 'sawtooth', .12); }, good: () => { [392, 523, 659].forEach((f, i) => tone(.14, f, f, .3, 'triangle', i * .11)); }, no: () => tone(.14, 170, 120, .13, 'square'),
+};
+
+// ---------- particles ----------
+// {p,v,s,gs,c,a,life,t,g,add}
+function puff(p, n, o) { if (parts.length > 900) return; for (let k = 0; k < n; k++) { const sp = o.sp ?? 1; const j = o.j ?? 0; parts.push({ p: [p[0] + rnd(-j, j), p[1] + rnd(0, j), p[2] + rnd(-j, j)], v: [rnd(-sp, sp) + (o.v?.[0] || 0), rnd(-sp, sp) + (o.v?.[1] || 0), rnd(-sp, sp) + (o.v?.[2] || 0)], s: (o.s ?? .1) * rnd(.6, 1.4), gs: o.gs ?? 0, c: o.c, a: o.a ?? 1, life: (o.life ?? .5) * rnd(.6, 1.3), t: 0, g: o.g ?? 0, add: o.add }); } }
+const sparks = (p, n) => { puff(p, 5, { v: V.add(n, n), sp: 2.2, s: .022, c: [1, .72, .3], life: .22, g: 9, add: true }); puff(p, 4, { v: n, sp: .5, s: .09, gs: .5, c: [.52, .46, .37], a: .5, life: .6 }); };
+
+// ---------- rays and movement ----------
+function rayBox(o, d, b, max) {
+  let t0 = 0, t1 = max, ax = -1;
+  for (let k = 0; k < 3; k++) {
+    if (Math.abs(d[k]) < 1e-9) { if (o[k] < b.min[k] || o[k] > b.max[k]) return null; continue; }
+    let a = (b.min[k] - o[k]) / d[k], c = (b.max[k] - o[k]) / d[k]; if (a > c) [a, c] = [c, a];
+    if (a > t0) { t0 = a; ax = k; } if (c < t1) t1 = c; if (t0 > t1) return null;
+  }
+  if (ax < 0) return null; const n = [0, 0, 0]; n[ax] = -Math.sign(d[ax]); return { t: t0, n };
+}
+function trace(o, d, max, { foes, player } = {}) {
+  let best = { t: max, type: null, n: [0, 1, 0] };
+  for (const b of solids) { const h = rayBox(o, d, b, best.t); if (h) best = { ...h, type: b.piece ? 'piece' : 'solid', obj: b.piece, box: b }; }
+  if (foes) for (const e of raiders) if (!e.dead) {
+    const h = rayBox(o, d, box(e.x, e.y + .74, e.z, .29, .74, .29), best.t); if (h) best = { ...h, type: 'foe', obj: e, head: false };
+    const c = V.sub([e.x, e.y + 1.64, e.z], o), k = V.dot(c, d), q = V.dot(c, c) - k * k, rr = .21 * .21; if (q < rr && k > 0) { const t = k - Math.sqrt(rr - q); if (t < best.t + .15) best = { t, n: d.map(v => -v), type: 'foe', obj: e, head: true }; }
+  }
+  if (player) { const h = rayBox(o, d, box(P.x, P.y + P.eye / 2 + .05, P.z, .3, P.eye / 2 + .05, .3), best.t); if (h) best = { ...h, type: 'player' }; }
+  let t = 0, prev = 0;
+  while (t < best.t) { // march the ground, then bisect
+    t = Math.min(t + .6, best.t); const p = V.mad(o, d, t);
+    if (p[1] < groundY(p[0], p[2])) { let a = prev, b = t; for (let k = 0; k < 8; k++) { const m = (a + b) / 2, q = V.mad(o, d, m); q[1] < groundY(q[0], q[2]) ? b = m : a = m; } const q = V.mad(o, d, a); best = { t: a, type: 'ground', n: slopeN(q[0], q[2]) }; break; }
+    prev = t;
+  }
+  best.p = V.mad(o, d, best.t); return best;
+}
+const clear = (a, b) => { const d = V.sub(b, a), l = V.len(d); return !trace(a, d.map(v => v / l), l - .1).type; };
+const STEP = .56;
+function walk(e, dx, dz, dt) { // returns the collider that stopped us, if any
+  let hit = null;
+  for (const [ax, dv] of [[0, dx], [2, dz]]) {
+    if (!dv) continue; const k = ax ? 'z' : 'x', was = e[k]; e[k] += dv;
+    for (const b of solids) if (over(e, b) && b.max[1] > e.y + STEP && b.min[1] < e.y + e.h - .02) { e[k] = was; hit = b; break; }
+  }
+  const d = Math.hypot(e.x, e.z); if (d > EDGE && e.bound !== false) { e.x *= EDGE / d; e.z *= EDGE / d; }
+  let g = groundY(e.x, e.z); for (const b of solids) if (over(e, b) && b.max[1] <= e.y + STEP + .01 && b.max[1] > g) g = b.max[1];
+  e.vy -= 19 * dt; let ny = e.y + e.vy * dt;
+  if (e.vy > 0) for (const b of solids) if (over(e, b) && b.min[1] >= e.y + e.h - .05 && ny + e.h > b.min[1]) { ny = b.min[1] - e.h; e.vy = 0; }
+  if (ny <= g || (e.ground && e.vy <= 0 && ny - g < .35)) { ny = g; if (e.vy < 0) e.vy = 0; e.ground = true; } else e.ground = false;
+  e.y = ny; return hit;
+}
+const over = (e, b) => e.x + e.r > b.min[0] && e.x - e.r < b.max[0] && e.z + e.r > b.min[2] && e.z - e.r < b.max[2];
+
+// ---------- camp ----------
+const saveKey = () => sandbox ? 'holdout-camp-build' : 'holdout-camp';
+const save = () => { try { localStorage.setItem(saveKey(), JSON.stringify(camp.map(c => [c.def.id, c.x, c.y, c.z, c.rot]))); } catch { } };
+const resolids = () => { solids = scenery.concat(camp.flatMap(c => c.boxes)); };
+const dims = (d, r) => r % 2 ? [d.d, d.w] : [d.w, d.d];
+function addPiece(def, x, y, z, rot) {
+  const c = { def, x, y, z, rot, hp: def.hp, pop: 0, hit: 0 }, m = RY(rot * Math.PI / 2);
+  c.boxes = def.boxes.map(b => { const q = xf(m, b), s = rot % 2; return box(x + q[0], y + q[1], z + q[2], b[s ? 5 : 3], b[4], b[s ? 3 : 5], { piece: c }); });
+  camp.push(c); resolids(); return c;
+}
+function removePiece(c) { camp = camp.filter(q => q !== c); resolids(); save(); }
+function hurtPiece(c, dmg) {
+  c.hp -= dmg; c.hit = 1; if (c.hp > 0 || !camp.includes(c)) return;
+  puff([c.x, c.y + c.def.h / 2, c.z], 26, { sp: 2.6, s: .16, gs: .4, c: [.45, .37, .27], a: .75, life: .9, g: 4 }); snd.thud(1.4 * far([c.x, c.y, c.z])); removePiece(c); feed(`${c.def.name} destroyed`, 'bad');
+}
+const defaultCamp = () => { for (const [id, x, z, r] of [['fire', .5, .5, 0], ['crate', -2.5, 1.5, 1]]) addPiece(PIECES.find(p => p.id === id), x, groundY(x, z), z, r); };
+function loadCamp() {
+  camp = []; resolids(); let s; try { s = JSON.parse(localStorage.getItem(saveKey())); } catch { }
+  if (!Array.isArray(s)) return defaultCamp();
+  for (const [id, x, y, z, r] of s) { const d = PIECES.find(p => p.id === id); if (d && [x, y, z, r].every(Number.isFinite)) addPiece(d, x, y, z, r); }
+}
+function buildSpot() {
+  const def = PIECES[build.sel], rot = ((build.rot + Math.round(P.yaw / (Math.PI / 2))) % 4 + 4) % 4, h = trace(eyePos(), fwd(), 7); build.aim = h.type === 'piece' ? h.obj : null;
+  if (h.type === 'solid') { build.spot = null; return; }
+  if (!h.type) h.p = V.mad(eyePos(), fwd(P.yaw, 0), 5.5); // looking at the horizon still builds in front of you
+  const [w, d] = dims(def, rot), sn = (p, s) => s < .9 ? Math.round(p) : Math.round(p - s / 2) + s / 2; let q = h.p, y;
+  if (h.type === 'piece') { if (h.n[1] > .5) y = h.box.max[1]; else { q = V.add(q, [h.n[0] * w * .5, 0, h.n[2] * d * .5]); y = h.obj.y; } }
+  const x = sn(q[0], w), z = sn(q[2], d); if (y === undefined) { y = groundY(x, z); if (def.grid) y = Math.round(y * 4) / 4; }
+  // reject deep overlaps with anything solid, but let edges and corners touch
+  const m = RY(rot * Math.PI / 2), mine = def.boxes.map(b => { const c = xf(m, b), s = rot % 2; return box(x + c[0], y + c[1], z + c[2], b[s ? 5 : 3], b[4], b[s ? 3 : 5]); });
+  const deep = (a, b, k) => [0, 1, 2].every(i => Math.min(a.max[i], b.max[i]) - Math.max(a.min[i], b.min[i]) > Math.min(k, (a.max[i] - a.min[i]) * .6, (b.max[i] - b.min[i]) * .6));
+  const body = e => box(e.x, e.y + .95, e.z, .3, .9, .3); let why = '';
+  if (Math.hypot(x, z) > EDGE - 3) why = 'Too far out';
+  else if (mine.some(a => solids.some(b => deep(a, b, .26)))) why = 'Something is in the way';
+  else if (mine.some(a => deep(a, body(P), .02) || raiders.some(e => !e.dead && deep(a, body(e), .02)))) why = 'Someone is standing there';
+  else if (!sandbox && supplies < def.cost) why = 'Not enough supplies';
+  build.spot = { def, x, y, z, rot, why };
+}
+function place() {
+  const s = build.spot; if (!s) return; if (s.why) { snd.no(); hint(s.why); return; }
+  if (!sandbox) supplies -= s.def.cost; addPiece(s.def, s.x, s.y, s.z, s.rot).pop = 1; snd.place(); puff([s.x, s.y + .1, s.z], 9, { sp: 1.2, s: .13, gs: .5, c: [.5, .42, .31], a: .5, life: .6 }); save();
+}
+function takeDown() { const c = build.aim; if (!c) return; if (!sandbox) supplies += Math.round(c.def.cost * c.hp / c.def.hp); snd.thud(1); puff([c.x, c.y + .4, c.z], 10, { sp: 1.4, s: .13, gs: .4, c: [.5, .42, .31], a: .5 }); removePiece(c); }
+
+// ---------- fighting ----------
+function tracer(a, b, own) { const d = V.sub(b, a), l = V.len(d); if (l > 2) bullets.push({ a, d: d.map(v => v / l), l, t: 0, own }); }
+function shoot() {
+  const G = GUNS[P.gun], am = P.ammo[P.gun]; if (P.fire > 0 || P.reload > 0 || P.swap > 0 || P.lower > .3) return;
+  if (!am.mag) { if (mouse.lp) snd.click(); startReload(); return; }
+  if (!G.auto && !mouse.lp) return;
+  am.mag--; P.fire = G.rate; const o = eyePos(), spread = lerp(G.spread + P.bloom * .02 + P.move * .014, G.ads + P.bloom * .003, P.ads), hits = new Map();
+  const mz = xf(gunMat(), G.mesh.muzzle);
+  for (let k = 0; k < G.pellets; k++) {
+    const a = rnd(6.283), r = Math.sqrt(rnd()) * spread, d = fwd(P.yaw + Math.cos(a) * r, P.pitch + Math.sin(a) * r), h = trace(o, d, 160, { foes: true });
+    if (h.type === 'foe') { const f = hits.get(h.obj) || { d: 0, head: false }; f.d += G.dmg * (h.head ? G.head : 1) * (G.pellets > 1 ? clamp(1.25 - h.t / 28, .15, 1) : clamp(1.2 - h.t / 200, .6, 1)); f.head ||= h.head; hits.set(h.obj, f); puff(h.p, 5, { sp: 1, s: .06, gs: .3, c: [.42, .1, .07], a: .8, life: .35, g: 3 }); }
+    else if (h.type) { sparks(h.p, h.n); if (h.type === 'piece') h.obj.hit = .4; }
+    if (G.pellets === 1 || k < 4) tracer(mz, h.p, true);
+  }
+  for (const [e, f] of hits) hurtFoe(e, f.d, f.head);
+  P.bloom = Math.min(1, P.bloom + (G.auto ? .16 : .5)); P.kick += G.kick * lerp(1, .7, P.ads); P.yaw += rnd(-1, 1) * G.kick * .28; P.back = 1; flash = 1; snd[G.snd]();
+  puff(mz, 2, { sp: .3, s: .05, gs: .35, c: [.6, .56, .5], a: .25, life: .4 });
+  for (const e of raiders) e.alert = true;
+}
+function startReload() { const G = GUNS[P.gun], a = P.ammo[P.gun]; if (P.reload > 0 || a.mag === G.mag || a.res <= 0) { if (!a.res && !a.mag) hint('Out of ammo. Stand by an ammo crate'); return; } P.reload = G.reload; snd.click(); setTimeout(() => mode === 'play' && snd.click(), G.reload * 620); }
+function hurtFoe(e, d, head) {
+  if (e.dead) return; e.hp -= d; e.flinch = 1; mark(e.hp <= 0, head); head ? snd.head() : snd.hit();
+  if (e.hp <= 0) { e.dead = .001; e.fall = rnd() < .5 ? 1 : -1; kills++; supplies += e.k.loot; GUNS.forEach((g, i) => { P.ammo[i].res = Math.min(g.max, P.ammo[i].res + g.loot); }); snd.kill(); feed(`${e.k.name} down${head ? ', headshot' : ''}`, 'good', `+${e.k.loot}`); }
+}
+function boom(p) {
+  snd.boom(far(p) * 1.3); puff(p, 9, { sp: 3, j: .5, s: .4, gs: 1.1, c: [1, .42, .12], a: .55, life: .28, add: true }); puff(p, 22, { sp: 2.2, v: [0, 1.7, 0], j: 1.1, s: .4, gs: 1.2, c: [.4, .35, .29], a: .3, life: 1.7 }); puff(p, 24, { sp: 8, v: [0, 4, 0], s: .05, c: [1, .7, .3], life: .7, g: 12, add: true });
+  boomL = { p, t: 1 }; P.shake = Math.max(P.shake, clamp(1.3 - V.len(V.sub(p, eyePos())) / 18, 0, 1)); const up = V.add(p, [0, .25, 0]);
+  for (const e of raiders) { const d = Math.hypot(e.x - p[0], e.y + .9 - p[1], e.z - p[2]); if (d < 6.5 && clear(up, [e.x, e.y + 1, e.z])) hurtFoe(e, 190 * (1 - d / 7.5), false); }
+  const d = V.len(V.sub(p, [P.x, P.y + 1, P.z])); if (d < 5 && clear(up, eyePos())) hurtMe(75 * (1 - d / 6), p);
+}
+let boomL = null;
+function hurtMe(d, from) {
+  if (mode !== 'play' || sandbox) return; P.hp -= d; P.hurtT = 0; P.shake = Math.max(P.shake, .25); snd.hurt();
+  if (from) { const a = Math.atan2(-(from[0] - P.x), -(from[2] - P.z)) - P.yaw, el = document.createElement('i'); el.style.transform = `rotate(${-a}rad)`; $('dirs').append(el); setTimeout(() => el.remove(), 900); }
+  if (P.hp > 0) return;
+  const tent = camp.find(c => c.def.id === 'tent');
+  if (tent) { removePiece(tent); const f = xf(RY(tent.rot * Math.PI / 2), [0, 0, 2.2]); Object.assign(P, { x: tent.x + f[0], y: tent.y + .3, z: tent.z + f[2], vy: 0, hp: 100 }); for (const e of raiders) { const q = Math.hypot(e.x - P.x, e.z - P.z); if (q < 14) { const s = 24 / Math.max(q, .5); e.x = P.x + (e.x - P.x || 1) * s; e.z = P.z + (e.z - P.z) * s; e.y = groundY(e.x, e.z); } } banner('Back on your feet', 'That used up your tent'); return; }
+  P.hp = 0; P.fell = !from; mode = 'over'; document.exitPointerLock?.(); showMenu();
+}
+
+// ---------- raiders ----------
+const KINDS = {
+  gun: { name: 'Rifleman', hp: 85, speed: 3.1, range: 24, loot: 12 },
+  rush: { name: 'Rusher', hp: 60, speed: 5.3, range: 1.5, loot: 10, melee: true },
+  heavy: { name: 'Heavy', hp: 290, speed: 2.1, range: 17, loot: 30, scale: 1.1 },
+};
+let sector = 0;
+function spawn() {
+  const r = rnd(), k = wave >= 3 && r < .1 + wave * .012 ? 'heavy' : wave >= 2 && r < .42 ? 'rush' : 'gun';
+  for (let n = 0; n < 30; n++) { const a = sector + rnd(-.55, .55), d = rnd(58, 74), x = Math.cos(a) * d, z = Math.sin(a) * d, e = { x, z, y: groundY(x, z), r: .3, h: 1.75, vy: 0, ground: true, k: KINDS[k], kind: k, hp: KINDS[k].hp * (1 + wave * .035), yaw: 0, phase: rnd(6), move: 0, think: rnd(.3), los: false, side: rnd() < .5 ? 1 : -1, sideT: 0, shotT: rnd(.8, 1.8), burst: 0, stuck: 0, flinch: 0, dead: 0, fall: 1, swing: 0, muzzle: 0, atk: 0, range: KINDS[k].range * rnd(.7, 1.2) }; if (solids.some(b => over(e, b))) continue; raiders.push(e); return; }
+}
+function foeTick(e, dt) {
+  e.flinch = damp(e.flinch, 0, 9, dt);
+  if (e.dead) { e.dead += dt; return; }
+  const k = e.k, dx = P.x - e.x, dz = P.z - e.z, dist = Math.hypot(dx, dz) || .01, eye = [e.x, e.y + 1.5, e.z], me = [P.x, P.y + P.eye - .1, P.z];
+  if ((e.think -= dt) < 0) { e.think = rnd(.2, .35); const was = e.los; e.los = dist < 60 && (clear(eye, me) || clear(eye, [P.x, P.y + .7, P.z])); if (e.los && !was) e.shotT = Math.max(e.shotT, rnd(.45, .9)); }
+  let ux = dx / dist, uz = dz / dist, mx = 0, mz = 0; const near = k.melee ? dist < 1.5 : e.los && dist < e.range;
+  if (!near) { mx = ux; mz = uz; } if ((e.sideT -= dt) > 0) { mx = ux * .25 - uz * e.side; mz = uz * .25 + ux * e.side; } else if (near && !k.melee) { mx = -uz * e.side * .55; mz = ux * e.side * .55; if (rnd() < dt * .5) e.side *= -1; }
+  for (const o of raiders) if (o !== e && !o.dead) { const qx = e.x - o.x, qz = e.z - o.z, q = Math.hypot(qx, qz); if (q < 1.3 && q > .01) { mx += qx / q * (1.3 - q); mz += qz / q * (1.3 - q); } }
+  const ml = Math.hypot(mx, mz), sp = k.speed * (e.burst > 0 ? .35 : 1) * (1 - e.flinch * .6); if (ml > 1) { mx /= ml; mz /= ml; }
+  const ox = e.x, oz = e.z, hit = walk(e, mx * sp * dt, mz * sp * dt, dt), went = Math.hypot(e.x - ox, e.z - oz); e.move = damp(e.move, went / dt / k.speed, 10, dt); e.phase += went * 2.5;
+  if (hit && went < Math.hypot(mx, mz) * sp * dt * .5) e.stuck += dt; else e.stuck = Math.max(0, e.stuck - dt * 2);
+  e.atk -= dt;
+  // walled out: hack through your camp; blocked by a tree: go round it
+  let prey = hit?.piece; if (k.melee && dist < 2 && P.y - e.y > 1.5) prey = camp.reduce((a, c) => { const q = Math.hypot(c.x - e.x, c.z - e.z); return q < 3.2 && (!a || q < a.q) ? { q, c } : a; }, null)?.c;
+  if (e.stuck > .35 && !hit?.piece) { e.stuck = 0; e.side = rnd() < .5 ? 1 : -1; e.sideT = rnd(.5, 1.1); }
+  if (prey && (!e.los || k.melee) && e.atk <= 0) { e.atk = .65; e.swing = 1; hurtPiece(prey, e.kind === 'heavy' ? 45 : 24); snd.thud(far(eye)); sparks(V.mad(eye, [ux, 0, uz], .6), [-ux, .3, -uz]); }
+  const want = Math.atan2(-dx, -dz); let da = want - e.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); e.yaw += da * Math.min(1, dt * 8); e.swing = damp(e.swing || 0, 0, 7, dt);
+  if (k.melee) { if (dist < 1.9 && Math.abs(P.y - e.y) < 1.5 && e.atk <= 0 && clear(eye, me)) { e.atk = .95; e.swing = 1; hurtMe(17, eye); } return; }
+  e.shotT -= dt; if (e.shotT > 0) return;
+  if (e.burst <= 0) { if (!e.los || dist > 40) { e.shotT = .2; return; } e.burst = e.kind === 'heavy' ? 8 : 3 + (rnd(3) | 0); }
+  e.burst--; e.shotT = e.burst > 0 ? (e.kind === 'heavy' ? .1 : .14) : rnd(1.1, 2.3); e.muzzle = 1;
+  const mzp = V.add(V.mad(eye, [ux, 0, uz], .75), [0, -.1, 0]), aim = V.norm(V.sub([P.x, P.y + P.eye * .72, P.z], mzp)), s = .04 + P.move * .022 + (P.crouch ? .008 : 0), d = V.norm(V.add(aim, [rnd(-s, s), rnd(-s, s), rnd(-s, s)])), h = trace(mzp, d, 90, { player: true });
+  tracer(mzp, h.p); snd.rifle(.5 * far(eye)); puff(mzp, 2, { sp: .2, s: .16, c: [1, .7, .3], life: .06, add: true });
+  if (h.type === 'player') hurtMe(e.kind === 'heavy' ? 6 : 7, eye); else if (h.type === 'piece') { hurtPiece(h.obj, 5); sparks(h.p, h.n); } else if (h.type) sparks(h.p, h.n);
+}
+
+// ---------- waves ----------
+function beginWave() { wave++; phase = 'fight'; toSpawn = Math.min(26, 3 + wave * 2); spawnT = 0; sector = rnd(6.283); snd.horn(); banner(`Wave ${wave}`, `Raiders coming from the ${dirName(sector)}`); }
+const dirName = a => { const d = Math.atan2(Math.cos(a), -Math.sin(a)); return ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round((d + 6.283) / (Math.PI / 4)) % 8]; };
+function waveTick(dt) {
+  if (sandbox) return;
+  if (phase === 'prep') { if ((phaseT -= dt) <= 0) beginWave(); return; }
+  if (toSpawn > 0 && (spawnT -= dt) < 0 && raiders.filter(e => !e.dead).length < 9) { spawn(); toSpawn--; spawnT = rnd(.7, 1.8); if (toSpawn % 5 === 4) sector += rnd(-1, 1); }
+  if (!toSpawn && raiders.every(e => e.dead)) { phase = 'prep'; phaseT = 35; const pay = 60 + wave * 10; supplies += pay; P.nades = Math.min(4, P.nades + 1); snd.good(); banner(`Wave ${wave} cleared`, `+${pay} supplies. Patch up your camp`); best(); }
+}
+const best = () => { let b = 0; try { b = +localStorage.getItem('holdout-best') || 0; if (wave > b) localStorage.setItem('holdout-best', b = wave); } catch { } return b; };
+
+// ---------- player ----------
+// drops up to FALL_SAFE metres are free (a lookout is 2.4 high); after that each metre hurts
+const FALL_SAFE = 3, FALL_HURT = 15;
+function fallTick() {
+  if (!P.ground) { P.peak = Math.max(P.peak, P.y); return; }
+  const drop = P.peak - P.y; P.peak = P.y; if (drop < 1.6) return;
+  snd.thud(Math.min(1.6, drop * .3)); puff([P.x, P.y + .05, P.z], 8, { sp: 1.3, s: .12, gs: .5, c: [.5, .42, .31], a: .4, life: .5 });
+  if (drop > FALL_SAFE && !sandbox) { hint('Hard landing'); hurtMe((drop - FALL_SAFE) * FALL_HURT, null); P.peak = P.y; }
+}
+// keep the player flowing: slip round trees and rocks, hop over anything waist-high
+function unstick(b, f, s, went, sp, dt) {
+  if (!b || !(f || s) || went > sp * dt * .6) { P.pushT = 0; return; }
+  const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), wx = -sy * f + cy * s, wz = -cy * f - sy * s, rise = b.max[1] - P.y;
+  P.pushT = (P.pushT || 0) + dt;
+  if (P.ground && rise <= 1.12 && P.ads < .3 && !mouse.l && !P.crouch && P.pushT > (P.sprint ? .04 : .16)) {
+    const up = { ...P, y: b.max[1] + .02, x: P.x + wx * .45, z: P.z + wz * .45 };
+    if (!solids.some(q => over(up, q) && q.max[1] > up.y + STEP && q.min[1] < up.y + P.h)) { P.vy = 6.8; P.ground = false; P.pushT = 0; return; }
+  }
+  if (b.piece) return;
+  const ox = P.x - (b.min[0] + b.max[0]) / 2, oz = P.z - (b.min[2] + b.max[2]) / 2, side = ox * -wz + oz * wx >= 0 ? 1 : -1;
+  walk(P, -wz * side * sp * .75 * dt, wx * side * sp * .75 * dt, 0);
+}
+function playerTick(dt) {
+  const G = GUNS[P.gun], am = P.ammo[P.gun]; P.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * lerp(2.3, 1, P.ads) * dt; // arrows turn, for trackpads
+  if (noLock && !document.pointerLockElement && mouse.x != null) { const e = mouse.x * 2 - 1; if (Math.abs(e) > .7) P.yaw -= Math.sign(e) * (Math.abs(e) - .7) / .3 * 2.6 * look * lerp(1, .5, P.ads) * dt; }
+  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); const l = Math.hypot(f, s) || 1; f /= l; s /= l;
+  const wantAds = mouse.r && !build.on && P.reload <= 0 && P.swap <= 0; P.crouch = !!keys.KeyC; if (f <= 0) P.run = false;
+  P.sprint = !!((keys.ShiftLeft || keys.ShiftRight || P.run) && f > 0 && !wantAds && !P.crouch && !(mouse.l && !build.on) && P.reload <= 0);
+  const sp = P.crouch ? 2.9 : P.sprint ? 8.2 : lerp(5.7, 3.4, P.ads), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), k = P.ground ? 16 : 6;
+  P.vx = damp(P.vx, (-sy * f + cy * s) * sp, k, dt); P.vz = damp(P.vz, (-cy * f - sy * s) * sp, k, dt);
+  P.jumpT = keys.Space ? .12 : (P.jumpT || 0) - dt; P.airT = P.ground ? 0 : (P.airT || 0) + dt;
+  if (P.jumpT > 0 && (P.ground || (P.airT < .1 && P.vy <= 0))) { P.vy = 6.8; P.ground = false; P.jumpT = 0; }
+  const y0 = P.y, ox = P.x, oz = P.z; const hit = walk(P, P.vx * dt, P.vz * dt, dt); unstick(hit, f, s, Math.hypot(P.x - ox, P.z - oz), sp, dt); fallTick(); if (P.ground) P.stepOff = clamp((P.stepOff || 0) + y0 - P.y, -.6, .6); P.stepOff = damp(P.stepOff || 0, 0, 14, dt);
+  const went = Math.hypot(P.x - ox, P.z - oz); P.move = damp(P.move, clamp(went / dt / 5, 0, 1.3), 10, dt); const b0 = P.bob; if (P.ground) P.bob += went * 1.75; if (Math.floor(b0 / Math.PI) !== Math.floor(P.bob / Math.PI)) snd.step();
+  P.eye = damp(P.eye, P.crouch ? 1.05 : 1.64, 12, dt); P.ads = damp(P.ads, wantAds ? 1 : 0, 15, dt); P.fire -= dt; P.swap -= dt; P.bloom = damp(P.bloom, 0, 5, dt); P.back = damp(P.back, 0, 13, dt); P.shake = damp(P.shake, 0, 6, dt);
+  const kk = P.kick * Math.min(1, dt * 18); P.kick -= kk; P.pitch = clamp(P.pitch + kk, -1.5, 1.5); P.sway = P.sway.map(v => damp(v, 0, 9, dt));
+  P.lower = damp(P.lower, build.on ? 1 : P.sprint ? .32 : 0, 11, dt);
+  if (P.reload > 0 && (P.reload -= dt) <= 0) { const n = Math.min(G.mag - am.mag, am.res); am.mag += n; am.res -= n; }
+  if (!build.on && (mouse.l || mouse.lp)) shoot(); mouse.lp = false;
+  P.hurtT += dt; if (P.hurtT > 5) P.hp = Math.min(100, P.hp + 9 * dt);
+  P.near = ''; P.supplyT -= dt;
+  for (const c of camp) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (c.def.id === 'fire' && d < 4.5 && P.hp < 100) { P.hp = Math.min(100, P.hp + 11 * dt); P.near = 'Warming up by the fire'; } if (c.def.id === 'crate' && d < 2.6 && P.supplyT <= 0 && GUNS.some((g, i) => P.ammo[i].res < g.reserve)) { P.supplyT = .8; GUNS.forEach((g, i) => { P.ammo[i].res = Math.max(P.ammo[i].res, Math.min(g.reserve, P.ammo[i].res + g.refill)); }); snd.click(); P.near = 'Restocking ammo'; } }
+}
+function throwNade() { if (P.nades < 1 || build.on) return; if (!sandbox) P.nades--; const d = fwd(); nades.push({ p: V.mad(eyePos(), d, .4), v: V.add(d.map(v => v * 15), [P.vx * .5, 3.2, P.vz * .5]), t: 2.1 }); hiss(.2, 1400, .18, 'bandpass'); }
+function nadeTick(n, dt) {
+  n.t -= dt; n.v[1] -= 15 * dt; const l = V.len(n.v), d = n.v.map(v => v / (l || 1)), h = l > .05 ? trace(n.p, d, l * dt + .08) : {};
+  if (h.type) { const k = V.dot(n.v, h.n); n.v = V.mad(n.v, h.n, -1.42 * k).map(v => v * .68); n.p = V.mad(h.p, h.n, .09); } else n.p = V.mad(n.p, n.v, dt);
+  if (n.t <= 0) boom(n.p); return n.t > 0;
+}
+
+// ---------- view ----------
+let fov = 1.25;
+const camMat = () => { const s = P.shake * .03, e = eyePos(), b = P.move * (1 - P.ads * .85); return mm(T(e[0], e[1] + (P.stepOff || 0) + Math.abs(Math.sin(P.bob)) * .045 * b, e[2]), RY(P.yaw + rnd(-s, s)), RX(P.pitch + rnd(-s, s)), RZ(Math.sin(P.bob) * .004 * b)); };
+function gunMat() {
+  const G = GUNS[P.gun], a = P.ads * P.ads * (3 - 2 * P.ads), b = P.move * (1 - a * .9), r = P.reload > 0 ? Math.sin(clamp((1 - P.reload / G.reload) * 1.15, 0, 1) * Math.PI) : 0, sw = clamp(P.swap / .4, 0, 1), low = P.lower + sw * 1.2;
+  return mm(lastCam, T(lerp(.19, 0, a) + Math.cos(P.bob) * .011 * b + P.sway[0] * .5, lerp(-.175, -G.mesh.sight, a) - Math.abs(Math.sin(P.bob)) * .012 * b + Math.sin(time * 1.6) * .0018 * (1 - a) - low * .24 - r * .07 + P.sway[1] * .5, lerp(-.52, -.3, a) + P.back * lerp(.05, .03, a)), RY(P.sway[0] * 1.4 + low * .45 * (1 - a)), RX(-low * .35 + r * .42 + P.back * .03 * (1 - a) + P.sway[1]), RZ(r * -.55));
+}
+let lastCam = I();
+function drawFoe(B, e) {
+  const s = e.k.scale || 1, W = e.dead ? 0 : e.move, ph = e.phase, f = 1 + e.flinch * .5, t = [f, f, f, 1], K = RAIDERS[e.kind], fall = e.dead ? smooth(0, .55, e.dead) : 0;
+  const base = mm(T(e.x, e.y - (e.dead > 5 ? (e.dead - 5) * .35 : 0) + fall * .12, e.z), RY(e.yaw), RX(-fall * 1.5 * e.fall), S(s)), hip = .84 + Math.abs(Math.cos(ph)) * .035 * W - fall * .02;
+  const lean = -.12 * W - .05 + e.flinch * .2, tor = mm(base, T(0, hip, 0), RX(lean), RY(Math.sin(ph) * .07 * W)); B.add(K.torso, tor, t);
+  B.add(K.head, mm(tor, T(0, .63, -.01), RX(-lean)), t);
+  B.add(K.arms, mm(tor, T(0, .46, 0), RX(-lean + (e.swing || 0) * -.9 - fall * .7)), t);
+  for (const q of [-1, 1]) { const a = Math.sin(ph + (q > 0 ? Math.PI : 0)), th = a * .62 * W + fall * .25 * q, kn = Math.max(0, Math.cos(ph + (q > 0 ? Math.PI : 0))) * .95 * W + .06; const L = mm(base, T(q * .105, hip + .03, 0), RX(th)); B.add(K.thigh, L, t); B.add(K.shin, mm(L, T(0, -.4, 0), RX(-kn)), t); }
+}
+const F = { terrain, statics, grass, scene: new Batch, vm: new Batch, ghost: new Batch, lights: [], parts: [] };
+function draw() {
+  const B = F.scene; B.clear(); F.vm.clear(); F.ghost.clear(); F.lights = []; const menu = mode === 'menu';
+  lastCam = menu ? (() => { const a = time * .05 + .6, x = Math.cos(a) * 9, z = Math.sin(a) * 9; return mm(T(x, groundY(x, z) + 2.4, z), RY(Math.atan2(x, z)), RX(-.09)); })() : camMat(); F.cam = lastCam; const eye = [lastCam[12], lastCam[13], lastCam[14]];
+  for (const c of camp) {
+    const k = c.pop ? 1 + Math.sin(c.pop * 9) * .07 * c.pop : 1, dmg = .5 + .5 * c.hp / c.def.hp, aim = build.on && build.aim === c && mode === 'play' ? 1.25 : 1, g = dmg * aim * (1 + c.hit * .35);
+    B.add(c.def.mesh, mm(T(c.x, c.y, c.z), RY(c.rot * Math.PI / 2), S(k)), [g, g, g, 1]);
+    if (c.def.id === 'fire') { const fl = .85 + .15 * Math.sin(time * 11 + c.x) + .1 * Math.sin(time * 23); for (let n = 0; n < 3; n++) B.add(flameMesh, mm(T(c.x + Math.cos(n * 2.1 + time) * .07, c.y + .06, c.z + Math.sin(n * 2.1 + time) * .07), RY(time * 2 + n), RX(Math.sin(time * 7 + n * 2) * .13), S(.75 - n * .14, fl * (.95 - n * .2), .75 - n * .14))); F.lights.push({ p: [c.x, c.y + .7, c.z], r: 9, c: [3.4 * fl, 1.5 * fl, .45 * fl] }); }
+  }
+  F.lights.sort((a, b) => V.len(V.sub(a.p, eye)) - V.len(V.sub(b.p, eye))); F.lights.length = Math.min(F.lights.length, 6);
+  for (const e of raiders) drawFoe(B, e);
+  for (const n of nades) B.add(grenadeMesh, mm(T(...n.p), RX(n.t * 9), RZ(n.t * 6)));
+  for (const b of bullets) { const L = Math.min(3.2, b.l), t0 = Math.min(b.t, b.l - L * .5), c = V.mad(b.a, b.d, t0 + L * .5), m = along(c, V.add(c, b.d)); const w = b.own ? .011 : .02; B.add(tracerMesh, mm(m, S(w, L, w))); }
+  if (boomL) F.lights.unshift({ p: V.add(boomL.p, [0, .6, 0]), r: 17, c: [9 * boomL.t, 5 * boomL.t, 2 * boomL.t] });
+  F.parts = [];
+  for (const p of parts) { const k = p.t / p.life, a = p.a * (1 - k) * Math.min(1, p.t * 30 + .3); F.parts.push(...p.p, p.s + p.gs * k, ...p.c, p.add ? -a : a); }
+  if (!menu && mode !== 'over') {
+    const m = gunMat(), G = GUNS[P.gun]; F.vm.add(G.mesh, m);
+    if (flash > .3) { const z = xf(m, G.mesh.muzzle); F.parts.push(...z, .15 + rnd(.1), 1, .65, .25, -1, ...z, .07, 1, .95, .7, -1); F.lights.unshift({ p: z, r: 9, c: [5 * flash, 3 * flash, 1.2 * flash] }); }
+    const s = build.spot; if (build.on && s) F.ghost.add(s.def.mesh, mm(T(s.x, s.y, s.z), RY(s.rot * Math.PI / 2), S(1.004)), s.why ? [2.2, .4, .3, .5] : [.75, 1.9, 1, .55]);
+  }
+  F.fov = menu ? 1.0 : fov; F.vmFov = .95; F.time = time; render(F);
+}
+
+// ---------- HUD ----------
+let bannerT = 0, hintT = 0;
+function banner(a, b) { $('bTitle').textContent = a; $('bSub').textContent = b; $('banner').classList.add('on'); bannerT = 3.6; }
+function hint(t) { $('hint').textContent = t; hintT = 1.6; }
+function feed(t, cls, n = '') { const d = document.createElement('div'); d.className = cls; d.textContent = t; if (n) { const b = document.createElement('b'); b.textContent = n; d.append(b); } $('feed').prepend(d); while ($('feed').children.length > 5) $('feed').lastChild.remove(); setTimeout(() => d.remove(), 4200); }
+function mark(kill, head) { const m = $('mark'); m.className = ''; void m.offsetWidth; m.className = 'on' + (kill ? ' kill' : head ? ' head' : ''); }
+PIECES.forEach((p, i) => { const b = document.createElement('div'); b.className = 'slot'; b.innerHTML = `<kbd>${i + 1}</kbd><strong>${p.name}</strong><span>${p.use}</span><em>${p.cost}</em>`; $('bar').append(b); });
+const set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+function hud(dt) {
+  const am = P.ammo[P.gun]; set('mag', String(am.mag)); set('res', String(am.res)); set('gun', P.reload > 0 ? 'Reloading' : GUNS[P.gun].name); set('nade', `Grenades ${sandbox ? '∞' : P.nades}`); $('mag').classList.toggle('low', am.mag <= GUNS[P.gun].mag * .25);
+  set('hp', String(Math.ceil(P.hp))); $('hpb').style.transform = `scaleX(${P.hp / 100})`; $('hpb').classList.toggle('low', P.hp < 35); $('hurt').style.opacity = clamp((75 - P.hp) / 75, 0, 1) * .95 + Math.max(0, .35 - P.hurtT);
+  set('sup', sandbox ? '∞' : String(supplies));
+  const left = toSpawn + raiders.filter(e => !e.dead).length; set('obj', sandbox ? 'Free build' : phase === 'prep' ? `Wave ${wave + 1} in ${Math.ceil(phaseT)}s` : `Wave ${wave}`); set('obj2', sandbox ? 'No raiders. Build what you like' : phase === 'prep' ? 'Build your camp. Enter to start now' : `${left} raider${left === 1 ? '' : 's'} left`);
+  $('bar').classList.toggle('on', build.on); $('bhelp').classList.toggle('on', build.on); $('bkey').hidden = build.on; if (build.on) [...$('bar').children].forEach((el, i) => { el.classList.toggle('sel', i === build.sel); el.classList.toggle('poor', !sandbox && supplies < PIECES[i].cost); });
+  const gap = build.on ? 5 : 5 + (P.bloom * 12 + P.move * 8) * (1 - P.ads) + (GUNS[P.gun].pellets > 1 ? 14 : 0) * (1 - P.ads); $('cross').style.setProperty('--g', gap + 'px'); $('cross').style.opacity = !build.on && P.ads > .6 ? 0 : P.sprint ? .35 : 1; $('dot').style.opacity = P.ads > .85 && !build.on && GUNS[P.gun].pellets === 1 ? 1 : 0;
+  if ((bannerT -= dt) < 0) $('banner').classList.remove('on'); hintT -= dt; $('hint').style.opacity = hintT > 0 || P.near ? 1 : 0; if (hintT <= 0 && P.near) set('hint', P.near);
+  const c = $('compass'), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H); g.textAlign = 'center'; const at = a => { let d = a - -P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < 1.35 ? W / 2 + d / 1.35 * W / 2 : null; }, fade = x => 1 - Math.pow(Math.abs(x / W * 2 - 1), 3);
+  for (let k = 0; k < 24; k++) { const x = at(k * Math.PI / 12); if (x == null) continue; g.globalAlpha = fade(x); g.fillStyle = '#f3ead9'; const nm = { 0: 'N', 6: 'E', 12: 'S', 18: 'W', 3: 'NE', 9: 'SE', 15: 'SW', 21: 'NW' }[k]; if (nm) { g.font = `600 ${nm.length > 1 ? 18 : 25}px "Avenir Next Condensed","Arial Narrow",sans-serif`; g.fillText(nm, x, 27); } else g.fillRect(x - 1, 14, 2, 10); }
+  for (const e of raiders) if (!e.dead) { const x = at(Math.atan2(e.x - P.x, -(e.z - P.z))); if (x != null) { g.globalAlpha = fade(x); g.fillStyle = '#ff7043'; g.beginPath(); g.arc(x, 42, 5, 0, 7); g.fill(); } } g.globalAlpha = 1;
+}
+
+// ---------- menus and input ----------
+function showMenu() {
+  const over = mode === 'over', paused = mode === 'pause'; $('menu').hidden = mode === 'play'; $('hud').hidden = mode !== 'play';
+  set('mTitle', over ? (P.fell ? 'You fell' : 'Camp overrun') : paused ? 'Paused' : 'Holdout'); set('mText', over ? `You made it to wave ${wave} and took down ${kills}. Best wave cleared: ${best()}. Whatever is still standing stays put.` : paused ? 'Your camp is saved as you build.' : 'Build a camp in the clearing, then defend it from raiders. Every wave you survive earns more supplies.');
+  set('go', over ? 'Try again' : paused ? 'Resume' : 'Defend your camp'); $('free').hidden = paused; $('wipe').hidden = paused; $('quit').hidden = !paused;
+}
+function start(sb) {
+  sandbox = sb; Object.assign(P, { x: 2, z: 6, y: groundY(2, 6), vx: 0, vz: 0, vy: 0, yaw: .3, pitch: 0, hp: 100, hurtT: 9, gun: 0, reload: 0, swap: 0, nades: 2, kick: 0, ads: 0, stepOff: 0, run: false, pushT: 0, jumpT: 0, ammo: GUNS.map(g => ({ mag: g.mag, res: g.reserve })) });
+  raiders = []; bullets = []; nades = []; parts = []; kills = 0; wave = 0; phase = 'prep'; phaseT = 60; toSpawn = 0; supplies = 150; build.on = false; $('feed').replaceChildren(); loadCamp();
+  for (let n = 0; n < 40 && solids.some(b => over(P, b) && b.max[1] > P.y + STEP); n++) { P.z += 1; P.y = groundY(P.x, P.z); } // never start inside a wall
+  P.peak = P.y; play(); banner(sb ? 'Free build' : 'Set up camp', 'Press B to build');
+}
+function play() { mode = 'play'; for (const k in keys) keys[k] = false; mouse.l = mouse.r = mouse.lp = false; mouse.x = null; audioOn(); showMenu(); lock(); }
+function pause() { if (mode === 'play') { mode = 'pause'; showMenu(); } }
+// Mouse capture: some browsers return a promise, some don't, and Chrome refuses for a moment after Esc.
+// If it never arrives we play on without it, and holding the cursor near a side edge keeps you turning.
+let lockTry = 0;
+const askLock = () => { try { canvas.requestPointerLock()?.catch?.(() => { }); } catch { } };
+function lock() {
+  if (document.pointerLockElement) return; const n = ++lockTry; askLock(); if (noLock) return;
+  const missing = () => n === lockTry && mode === 'play' && !document.pointerLockElement;
+  setTimeout(() => missing() && askLock(), 1400);
+  setTimeout(() => { if (missing()) { noLock = true; hint('Move the mouse to a side edge to keep turning'); hintT = 4; } }, 2100);
+}
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) noLock = false; else if (!noLock) pause(); });
+$('go').onclick = () => mode === 'pause' ? play() : start(mode === 'over' ? sandbox : false); $('free').onclick = () => start(true); $('quit').onclick = () => { mode = 'menu'; raiders = []; showMenu(); };
+let armed = 0; $('wipe').onclick = () => { if (!armed) { armed = 1; set('wipe', 'Click again to clear both camps'); setTimeout(() => { armed = 0; set('wipe', 'Clear saved camps'); }, 3000); return; } try { localStorage.removeItem('holdout-camp'); localStorage.removeItem('holdout-camp-build'); } catch { } loadCamp(); armed = 0; set('wipe', 'Camps cleared'); };
+addEventListener('mousemove', e => { if (mode !== 'play') return; mouse.x = e.clientX / innerWidth; const s = .0021 * look * lerp(1, .5, P.ads), x = clamp(e.movementX, -250, 250), y = clamp(e.movementY, -250, 250); P.yaw -= x * s; P.pitch = clamp(P.pitch - y * s, -1.5, 1.5); P.sway[0] = clamp(P.sway[0] + x * .00012, -.05, .05); P.sway[1] = clamp(P.sway[1] - y * .00012, -.05, .05); });
+canvas.addEventListener('mousedown', e => { if (mode !== 'play') return; lock(); if (e.button === 0) { mouse.l = mouse.lp = true; if (build.on) place(); } if (e.button === 2) { mouse.r = true; if (build.on) takeDown(); } });
+addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', pause);
+let look = 1; try { look = clamp(+localStorage.getItem('holdout-look') || 1, .3, 3); } catch { }
+$('look').value = look; $('look').oninput = e => { look = +e.target.value; try { localStorage.setItem('holdout-look', look); } catch { } };
+let tapT = 0, wheelT = 0; addEventListener('wheel', e => { if (mode !== 'play' || performance.now() - wheelT < 90 || !e.deltaY) return; wheelT = performance.now(); if (build.on) build.sel = (build.sel + Math.sign(e.deltaY) + PIECES.length) % PIECES.length; else swap((P.gun + Math.sign(e.deltaY) + GUNS.length) % GUNS.length); });
+function swap(g) { if (g === P.gun || !GUNS[g]) return; P.gun = g; P.swap = .4; P.reload = 0; snd.click(); }
+addEventListener('keydown', e => {
+  if (mode !== 'play') return; if (/^(Space|Tab|Arrow.*)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true;
+  if (e.code === 'KeyW' || e.code === 'ArrowUp') { const t = performance.now(); if (t - tapT < 300) P.run = true; tapT = t; }
+  if (e.code === 'Escape') { document.pointerLockElement ? document.exitPointerLock() : pause(); return; }
+  if (e.code === 'KeyB') { build.on = !build.on; build.spot = null; build.aim = null; P.reload = 0; snd.click(); } const n = /^Digit(\d)$/.exec(e.code)?.[1]; if (n) build.on ? PIECES[n - 1] && (build.sel = n - 1) : swap(n - 1);
+  if (e.code === 'KeyR') build.on ? build.rot = (build.rot + 1) % 4 : startReload(); if (e.code === 'KeyQ' && !build.on) swap((P.gun + 1) % GUNS.length); if (e.code === 'KeyG') throwNade(); if (e.code === 'KeyX' && build.on) takeDown(); if (e.code === 'Enter' && phase === 'prep' && !sandbox) phaseT = 0;
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+
+// ---------- loop ----------
+function tick(dt) {
+  time += dt;
+  if (mode === 'play') {
+    playerTick(dt); if (build.on) buildSpot(); for (const e of raiders) { if (mode !== 'play') break; foeTick(e, dt); } raiders = raiders.filter(e => e.dead < 7); if (mode === 'play') waveTick(dt); nades = nades.filter(n => nadeTick(n, dt));
+    fov = damp(fov, lerp(P.sprint ? 1.34 : 1.25, 1.25 * GUNS[P.gun].zoom, P.ads), 13, dt); hud(dt);
+  }
+  if (mode === 'pause') return;
+  flash = damp(flash, 0, 34, dt); if (boomL && (boomL.t -= dt * 3.5) <= 0) boomL = null; for (const b of bullets) b.t += 230 * dt; bullets = bullets.filter(b => b.t < b.l);
+  for (const c of camp) { c.pop = Math.max(0, c.pop - dt * 4); c.hit = Math.max(0, c.hit - dt * 5); if (c.def.id === 'fire' && rnd() < dt * 7) puff([c.x, c.y + .55, c.z], 1, rnd() < .5 ? { sp: .12, v: [.12, .85, .08], s: .13, gs: .5, c: [.34, .31, .29], a: .22, life: 2.4 } : { sp: .3, v: [0, 1.3, 0], s: .016, c: [1, .55, .15], life: 1.1, add: true }); }
+  for (const p of parts) { p.t += dt; p.v[1] -= p.g * dt; p.p = V.mad(p.p, p.v, dt); } parts = parts.filter(p => p.t < p.life);
+}
+let last = performance.now(), avg = .016, checkT = 3, before = 0, settled = false;
+function frame(now) {
+  const real = (now - last) / 1000, dt = Math.min(.05, real); last = now; if (dt > 0) { tick(dt); draw(); }
+  // on slower machines trade resolution for speed, but undo it if the frame rate is simply capped
+  if (real < .2) avg = lerp(avg, real, .05);
+  if (!settled && (checkT -= real) < 0) {
+    checkT = 2;
+    if (before && avg > before * .92) { resScale /= .8; settled = true; }
+    else if (avg > .023 && resScale > .75) { before = avg; resScale *= .8; } else before = 0;
+  }
+  requestAnimationFrame(frame);
+}
+$('phone').hidden = !(matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+P.ammo = GUNS.map(g => ({ mag: g.mag, res: g.reserve })); loadCamp(); showMenu(); requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
