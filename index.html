@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b3324">
 <title>Holdout</title>
-<meta name="description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for laptops.">
-<meta property="og:title" content="Holdout"><meta property="og:description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for laptops.">
+<meta name="description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for phones and laptops.">
+<meta property="og:title" content="Holdout"><meta property="og:description" content="Build a camp in an autumn forest, then defend it from waves of raiders. A free browser game for phones and laptops.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b3324'/%3E%3Cpath d='M16 6 27 25H5z' fill='%23f2b45a'/%3E%3Cpath d='M16 14l5 11H11z' fill='%232b3324'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Holdout is a single-player first-person shooter with camp building, set in a stylised low-poly autumn forest. Place stone blocks, sandbags, log walls, a tent and a campfire, then defend the camp from waves of raiders with an SMG, rifle, shotgun and grenades. A survival wave game for a laptop with a keyboard.">
+<meta name="claude:search" content="Holdout is a single-player first-person shooter with camp building, set in a stylised low-poly autumn forest. Place stone blocks, sandbags, log walls, a tent and a campfire, then defend the camp from waves of raiders with an SMG, rifle, shotgun and grenades. A survival wave game with touch controls on phones and keyboard controls on laptops.">
 <style>
 :root{--ink:#f3ead9;--dim:#d8cbb4;--amber:#f2b45a;--hot:#ff7043;--panel:rgba(26,22,17,.62)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
@@ -44,16 +44,46 @@ kbd{font:600 13px "Avenir Next",sans-serif;padding:1px 6px;border-radius:4px;bac
 #menu{position:fixed;inset:0;display:flex;padding:20px 7vw;overflow-y:auto;background:linear-gradient(90deg,rgba(20,16,12,.86),rgba(20,16,12,.55) 45%,transparent 78%)}
 #menu>div{width:min(460px,100%);margin:auto 0}h1{font-size:clamp(56px,9vw,92px);line-height:.95;font-weight:600;letter-spacing:-.02em}#mText{margin:14px 0 24px;font-size:17px;color:var(--dim)}
 button{font:600 17px "Avenir Next","Segoe UI",sans-serif;color:var(--ink);background:rgba(243,234,217,.12);border:0;border-radius:7px;padding:12px 20px;margin:0 6px 8px 0;cursor:pointer}button:hover{background:rgba(243,234,217,.22)}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#go{background:var(--amber);color:#2a1c08}#go:hover{background:#ffc878}#phone{margin:-10px 0 20px;color:var(--amber);font-weight:600}#wipe{background:none;padding-left:0;font-size:14px;color:var(--dim);display:block}
+#go{background:var(--amber);color:#2a1c08}#go:hover{background:#ffc878}#wipe{background:none;padding-left:0;font-size:14px;color:var(--dim);display:block}
 #lookl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--dim)}#look{width:170px;accent-color:var(--amber)}
 dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin-top:20px;font-size:14px;align-items:center}dd{color:var(--dim)}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;background:#221c15;z-index:5}
 @media(max-width:1000px){.slot{width:72px}.slot span{display:none}#left{bottom:120px}#right{bottom:120px}}
+#pad{position:fixed;inset:0;display:none;touch-action:none}#stick,#tb,#tkeys,#turn{display:none}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(10px,env(safe-area-inset-bottom))}
+.touch #pad{display:block}.touch #hud,.touch #hud *{touch-action:none}.touch #menu{touch-action:pan-y}
+.touch #keys,.touch #bkey,.touch #bhelp,.touch #bhelp.on{display:none}.touch #tkeys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px}.touch #tkeys dt{font-weight:600}
+.touch #stick{position:absolute;width:108px;height:108px;margin:-54px;left:calc(var(--l) + 88px);top:calc(100% - var(--b) - 88px);border-radius:50%;border:2px solid rgba(243,234,217,.35);background:rgba(20,16,12,.14);display:grid;place-items:center;opacity:.45}
+.touch #stick.on{opacity:1}.touch #stick.run{border-color:var(--amber)}#knob{width:48px;height:48px;border-radius:50%;background:rgba(243,234,217,.6)}.touch #stick.run #knob{background:var(--amber)}
+.touch #tb{display:block}#tb button{--d:54px;position:absolute;width:var(--d);height:var(--d);right:calc(var(--r) + var(--x) - var(--d)/2);bottom:calc(var(--b) + var(--y) - var(--d)/2);margin:0;padding:0;border-radius:50%;pointer-events:auto;font:600 12.5px "Avenir Next",Roboto,sans-serif;color:var(--ink);background:rgba(26,22,17,.5);border:1.5px solid rgba(243,234,217,.32)}
+#tb button.down{background:rgba(243,234,217,.42)}#tb button.lit{background:var(--amber);color:#2a1c08}#tb button.off{opacity:.4}
+#tb #tfire{--d:86px;--x:88px;--y:100px;font-size:17px;background:rgba(200,72,40,.62);border-color:rgba(255,220,190,.55)}#tb #tfire.down{background:rgba(255,120,70,.85)}
+#tjump{--x:27px;--y:30px}#taim{--x:27px;--y:172px}#tcrouch{--x:114px;--y:28px}#treload{--x:174px;--y:58px}#tnade{--x:178px;--y:122px}#tswap{--x:152px;--y:184px}#tbuild{--x:89px;--y:186px}
+#tb #tpause{--d:44px;left:var(--l);top:var(--t);right:auto;bottom:auto;border-radius:9px;background:linear-gradient(var(--ink),var(--ink)) 14px 50%/5px 16px no-repeat,linear-gradient(var(--ink),var(--ink)) 24px 50%/5px 16px no-repeat,rgba(26,22,17,.5)}
+.building #tb #tfire{background:rgba(74,130,70,.75)}.building #tbuild{background:var(--amber)!important;color:#2a1c08!important}.building #tnade,.building #tswap{display:none}
+.touch #left{left:calc(var(--l) + 56px);top:var(--t);bottom:auto;width:128px}.touch #hp{font-size:24px}.touch .track{margin:3px 0 4px}.touch #sup{font-size:18px}.touch #left small,.touch #right small{font-size:12px}
+.touch #right{right:var(--r);top:var(--t);bottom:auto}.touch #mag{font-size:34px}.touch #res{font-size:18px;margin-left:6px}
+.touch #compass{width:230px;height:16px;top:var(--t)}.touch #wave{top:calc(var(--t) + 18px);pointer-events:auto;padding:2px 14px 8px}.touch #obj{font-size:18px;line-height:1.2}.touch #obj2{font-size:13px}
+.touch #feed{right:auto;left:var(--l);top:calc(var(--t) + 66px);text-align:left;font-size:13px}.touch #feed div:nth-child(n+4){display:none}
+.touch #bTitle{font-size:36px}.touch #bSub{font-size:16px}.touch #banner{top:27%}.touch #dirs{transform:scale(.72)}
+.touch #bar{bottom:auto;top:var(--t);left:calc(var(--l) + 194px);right:var(--r);transform:none;gap:4px}.touch .slot{flex:1 1 0;width:auto;min-width:0;height:52px;padding:6px 4px;pointer-events:auto}.touch .slot kbd,.touch .slot span{display:none}.touch .slot strong{margin:0;font-size:12px}.touch .slot em{top:auto;bottom:4px;right:7px;font-size:12px}
+.touch.building #right,.touch.building #compass,.touch.building #banner{display:none}.touch.building #wave{top:calc(var(--t) + 56px)}
+@media(orientation:portrait){.touch #compass{top:calc(var(--t) + 64px)}.touch #wave{top:calc(var(--t) + 82px)}.touch #feed{top:calc(var(--t) + 140px)}.touch #turn{display:block;margin-top:16px;color:var(--amber);font-weight:600}
+.touch #bar.on{left:var(--l);top:calc(var(--t) + 66px);display:grid;grid-template-columns:repeat(4,1fr)}.touch.building #wave{top:calc(var(--t) + 184px)}.touch #menu{background:rgba(20,16,12,.62)}}
+@media(max-height:480px){.touch #menu{padding:14px max(24px,env(safe-area-inset-right)) 14px max(24px,env(safe-area-inset-left))}.touch #menu>div{width:100%;max-width:760px}.touch h1{font-size:46px}.touch #mText{margin:6px 0 12px;font-size:15px;max-width:460px}.touch #menu button{padding:12px 18px;margin-bottom:4px}.touch #wipe{display:inline-block}.touch #tkeys{grid-template-columns:auto 1fr auto 1fr;margin-top:12px;font-size:13px}.touch #lookl{margin-top:4px}}
+.touch #look{height:36px}
+@media(orientation:landscape) and (max-width:780px){.touch #bar.on{display:grid;grid-template-columns:repeat(4,1fr)}.touch .slot{height:40px;padding:5px 7px}.touch.building #wave{top:calc(var(--t) + 86px)}.touch.building #obj2{display:none}}
+@media(orientation:landscape) and (min-width:781px) and (max-width:900px){.touch .slot strong{font-size:11px}}
+@media(orientation:landscape) and (max-width:640px){.touch #obj2{max-width:138px;margin:0 auto}}
+@media(orientation:portrait) and (max-width:374px){.touch #treload{--x:27px;--y:236px}.touch #tnade{--x:89px;--y:248px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="pad" hidden></div>
 <div id="hud" hidden>
+  <div id="stick"><i id="knob"></i></div>
   <div id="hurt"></div><canvas id="compass" width="720" height="50"></canvas>
   <div id="wave"><div id="obj" class="cd"></div><div id="obj2"></div></div>
   <div id="dirs"></div><div id="cross"><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="mark"></div>
@@ -64,12 +94,15 @@ dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin-top:
   <div id="bkey"><kbd>B</kbd> Build</div>
   <div id="bhelp"><kbd>Click</kbd> place &nbsp; <kbd>R</kbd> rotate &nbsp; <kbd>X</kbd> take down &nbsp; <kbd>B</kbd> back to gun</div>
   <div id="bar"></div>
+  <div id="tb"><button id="tfire">Fire</button><button id="taim">Aim</button><button id="tjump">Jump</button><button id="tcrouch">Crouch</button><button id="treload">Reload</button><button id="tnade">Grenade</button><button id="tswap">Swap</button><button id="tbuild">Build</button><button id="tpause" aria-label="Pause"></button></div>
 </div>
 <div id="menu"><div>
-  <h1 id="mTitle" class="cd">Holdout</h1><p id="mText"></p><p id="phone" hidden>Holdout needs a keyboard. Open this link on a laptop to play.</p>
+  <h1 id="mTitle" class="cd">Holdout</h1><p id="mText"></p>
   <button id="go"></button><button id="free">Just build</button><button id="quit" hidden>Main menu</button><button id="wipe">Clear saved camps</button>
   <label id="lookl">Look speed <input id="look" type="range" min="0.3" max="3" step="0.1"></label>
-  <dl><dt><kbd>W A S D</kbd></dt><dd>Move</dd><dt><kbd>← →</kbd></dt><dd>Turn without a mouse</dd><dt><kbd>W W</kbd></dt><dd>Double-tap to run</dd><dt><kbd>B</kbd></dt><dd>Build</dd><dt><kbd>Click</kbd></dt><dd>Shoot</dd><dt><kbd>R</kbd></dt><dd>Reload, rotate</dd><dt><kbd>Right click</kbd></dt><dd>Aim</dd><dt><kbd>1 2 3</kbd></dt><dd>Pick gun, Q for next</dd><dt><kbd>Shift</kbd></dt><dd>Run (hold)</dd><dt><kbd>G</kbd></dt><dd>Grenade</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>C</kbd></dt><dd>Crouch</dd></dl>
+  <dl id="tkeys"><dt>Left thumb</dt><dd>Move. Push further to run</dd><dt>Right thumb</dt><dd>Drag to look</dd><dt>Fire</dt><dd>Hold, and drag to aim</dd><dt>Build</dt><dd>Pick a piece, then Place</dd></dl>
+  <p id="turn">Turn your phone sideways for the best view.</p>
+  <dl id="keys"><dt><kbd>W A S D</kbd></dt><dd>Move</dd><dt><kbd>← →</kbd></dt><dd>Turn without a mouse</dd><dt><kbd>W W</kbd></dt><dd>Double-tap to run</dd><dt><kbd>B</kbd></dt><dd>Build</dd><dt><kbd>Click</kbd></dt><dd>Shoot</dd><dt><kbd>R</kbd></dt><dd>Reload, rotate</dd><dt><kbd>Right click</kbd></dt><dd>Aim</dd><dt><kbd>1 2 3</kbd></dt><dd>Pick gun, Q for next</dd><dt><kbd>Shift</kbd></dt><dd>Run (hold)</dd><dt><kbd>G</kbd></dt><dd>Grenade</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>C</kbd></dt><dd>Crouch</dd></dl>
 </div></div>
 <div id="nogl" hidden>This game needs WebGL 2. Try a current version of Chrome or Safari.</div>
 <script>
@@ -329,7 +362,7 @@ gl.bindVertexArray(partVao); gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
 for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); gl.vertexAttribDivisor(k, 1); }
 gl.bindVertexArray(null);
 
-let resScale = Math.min(devicePixelRatio || 1, 1.5);
+let resScale = Math.min(devicePixelRatio || 1, 1.5), lowPower = false, frameNo = 0, SM = null;
 // frame: {cam (world matrix), fov, time, terrain, statics, grass, scene, vm, ghost, lights, parts}
 function render(f) {
   const W = Math.max(2, Math.round(canvas.clientWidth * resScale)), H = Math.max(2, Math.round(canvas.clientHeight * resScale));
@@ -338,16 +371,18 @@ function render(f) {
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
   f.scene.upload();
 
+  if (!lowPower || !SM || frameNo++ % 2) { // phones refresh shadows every other frame
   // shadows, snapped to whole texels so edges don't crawl
   const lx = V.norm(V.cross([0, 1, 0], SUN)), ly = V.cross(SUN, lx), fw = [-f.cam[8], 0, -f.cam[10]], tx = SMR * 2 / SMS;
   let c = V.mad(eye, fw, SMR * .55); const cu = Math.round(V.dot(c, lx) / tx) * tx, cv = Math.round(V.dot(c, ly) / tx) * tx, cw = V.dot(c, SUN);
   const lp = V.add(V.add(lx.map(x => x * cu), ly.map(x => x * cv)), SUN.map(x => x * (cw + 90)));
-  const SM = mul2(ortho(SMR, 1, 200), rigidInv([...lx, 0, ...ly, 0, ...SUN, 0, ...lp, 1]));
+  SM = mul2(ortho(SMR, 1, 200), rigidInv([...lx, 0, ...ly, 0, ...SUN, 0, ...lp, 1]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, smFb); gl.viewport(0, 0, SMS, SMS); gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.useProgram(pShadow.p); gl.uniformMatrix4fv(pShadow.u.VP, false, SM); gl.uniform1f(pShadow.u.time, f.time);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
   f.terrain.draw(); f.statics.forEach(m => m.draw()); f.scene.draw();
   gl.disable(gl.POLYGON_OFFSET_FILL);
+  }
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   const u = pMain.u; gl.useProgram(pMain.p);
@@ -649,6 +684,7 @@ let mode = 'menu', sandbox = false, time = 0, noLock = false;
 let camp = [], solids = scenery.slice(), raiders = [], bullets = [], nades = [], parts = [], kills = 0, wave = 0, phase = 'prep', phaseT = 0, toSpawn = 0, spawnT = 0, supplies = 0;
 let build = { on: false, sel: 0, rot: 0, spot: null }, flash = 0;
 const P = { x: 0, y: 0, z: 5, vy: 0, yaw: 0, pitch: 0, hp: 100, hurtT: 9, r: .32, h: 1.8, eye: 1.64, ground: true, gun: 0, ammo: [], fire: 0, reload: 0, swap: 0, ads: 0, bloom: 0, kick: 0, back: 0, bob: 0, move: 0, sprint: false, crouch: false, nades: 2, shake: 0, sway: [0, 0], lower: 0, supplyT: 0, vx: 0, vz: 0 };
+const touch = { on: false, stick: null, looks: new Map(), fire: null, aim: false, crouch: false, reset() { this.stick = null; this.looks.clear(); this.fire = null; this.aim = this.crouch = false; $('stick').classList.remove('on', 'run'); } };
 const keys = {}, mouse = { l: false, r: false, lp: false };
 const eyePos = () => [P.x, P.y + P.eye, P.z];
 const fwd = (y = P.yaw, p = P.pitch) => [-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)];
@@ -886,9 +922,10 @@ function unstick(b, f, s, went, sp, dt) {
 }
 function playerTick(dt) {
   const G = GUNS[P.gun], am = P.ammo[P.gun]; P.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * lerp(2.3, 1, P.ads) * dt; // arrows turn, for trackpads
-  if (noLock && !document.pointerLockElement && mouse.x != null) { const e = mouse.x * 2 - 1; if (Math.abs(e) > .7) P.yaw -= Math.sign(e) * (Math.abs(e) - .7) / .3 * 2.6 * look * lerp(1, .5, P.ads) * dt; }
-  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); const l = Math.hypot(f, s) || 1; f /= l; s /= l;
-  const wantAds = mouse.r && !build.on && P.reload <= 0 && P.swap <= 0; P.crouch = !!keys.KeyC; if (f <= 0) P.run = false;
+  if (noLock && !touch.on && !document.pointerLockElement && mouse.x != null) { const e = mouse.x * 2 - 1; if (Math.abs(e) > .7) P.yaw -= Math.sign(e) * (Math.abs(e) - .7) / .3 * 2.6 * look * lerp(1, .5, P.ads) * dt; }
+  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (touch.stick) { f = -touch.stick.y; s = touch.stick.x; } const l = Math.max(1, Math.hypot(f, s)); f /= l; s /= l;
+  aimHelp(dt);
+  const wantAds = (mouse.r || touch.aim) && !build.on && P.reload <= 0 && P.swap <= 0; P.crouch = !!keys.KeyC || touch.crouch; if (f <= 0) P.run = false;
   P.sprint = !!((keys.ShiftLeft || keys.ShiftRight || P.run) && f > 0 && !wantAds && !P.crouch && !(mouse.l && !build.on) && P.reload <= 0);
   const sp = P.crouch ? 2.9 : P.sprint ? 8.2 : lerp(5.7, 3.4, P.ads), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), k = P.ground ? 16 : 6;
   P.vx = damp(P.vx, (-sy * f + cy * s) * sp, k, dt); P.vz = damp(P.vz, (-cy * f - sy * s) * sp, k, dt);
@@ -917,7 +954,7 @@ let fov = 1.25;
 const camMat = () => { const s = P.shake * .03, e = eyePos(), b = P.move * (1 - P.ads * .85); return mm(T(e[0], e[1] + (P.stepOff || 0) + Math.abs(Math.sin(P.bob)) * .045 * b, e[2]), RY(P.yaw + rnd(-s, s)), RX(P.pitch + rnd(-s, s)), RZ(Math.sin(P.bob) * .004 * b)); };
 function gunMat() {
   const G = GUNS[P.gun], a = P.ads * P.ads * (3 - 2 * P.ads), b = P.move * (1 - a * .9), r = P.reload > 0 ? Math.sin(clamp((1 - P.reload / G.reload) * 1.15, 0, 1) * Math.PI) : 0, sw = clamp(P.swap / .4, 0, 1), low = P.lower + sw * 1.2;
-  return mm(lastCam, T(lerp(.19, 0, a) + Math.cos(P.bob) * .011 * b + P.sway[0] * .5, lerp(-.175, -G.mesh.sight, a) - Math.abs(Math.sin(P.bob)) * .012 * b + Math.sin(time * 1.6) * .0018 * (1 - a) - low * .24 - r * .07 + P.sway[1] * .5, lerp(-.52, -.3, a) + P.back * lerp(.05, .03, a)), RY(P.sway[0] * 1.4 + low * .45 * (1 - a)), RX(-low * .35 + r * .42 + P.back * .03 * (1 - a) + P.sway[1]), RZ(r * -.55));
+  return mm(lastCam, T(lerp(.19, 0, a) * clamp(canvas.clientWidth / canvas.clientHeight / 1.1, .42, 1) + Math.cos(P.bob) * .011 * b + P.sway[0] * .5, lerp(-.175, -G.mesh.sight, a) - Math.abs(Math.sin(P.bob)) * .012 * b + Math.sin(time * 1.6) * .0018 * (1 - a) - low * .24 - r * .07 + P.sway[1] * .5, lerp(-.52, -.3, a) + P.back * lerp(.05, .03, a)), RY(P.sway[0] * 1.4 + low * .45 * (1 - a)), RX(-low * .35 + r * .42 + P.back * .03 * (1 - a) + P.sway[1]), RZ(r * -.55));
 }
 let lastCam = I();
 function drawFoe(B, e) {
@@ -949,7 +986,7 @@ function draw() {
     if (flash > .3) { const z = xf(m, G.mesh.muzzle); F.parts.push(...z, .15 + rnd(.1), 1, .65, .25, -1, ...z, .07, 1, .95, .7, -1); F.lights.unshift({ p: z, r: 9, c: [5 * flash, 3 * flash, 1.2 * flash] }); }
     const s = build.spot; if (build.on && s) F.ghost.add(s.def.mesh, mm(T(s.x, s.y, s.z), RY(s.rot * Math.PI / 2), S(1.004)), s.why ? [2.2, .4, .3, .5] : [.75, 1.9, 1, .55]);
   }
-  F.fov = menu ? 1.0 : fov; F.vmFov = .95; F.time = time; render(F);
+  F.fov = menu ? 1.0 : fov; { const asp = canvas.clientWidth / canvas.clientHeight; if (asp < .9) F.fov = Math.min(1.75, 2 * Math.atan(Math.tan(F.fov / 2) * Math.min(.9 / asp, 1.55))); } F.vmFov = canvas.clientWidth < canvas.clientHeight * .9 ? 1.3 : .95; F.time = time; render(F);
 }
 
 // ---------- HUD ----------
@@ -964,8 +1001,8 @@ function hud(dt) {
   const am = P.ammo[P.gun]; set('mag', String(am.mag)); set('res', String(am.res)); set('gun', P.reload > 0 ? 'Reloading' : GUNS[P.gun].name); set('nade', `Grenades ${sandbox ? '∞' : P.nades}`); $('mag').classList.toggle('low', am.mag <= GUNS[P.gun].mag * .25);
   set('hp', String(Math.ceil(P.hp))); $('hpb').style.transform = `scaleX(${P.hp / 100})`; $('hpb').classList.toggle('low', P.hp < 35); $('hurt').style.opacity = clamp((75 - P.hp) / 75, 0, 1) * .95 + Math.max(0, .35 - P.hurtT);
   set('sup', sandbox ? '∞' : String(supplies));
-  const left = toSpawn + raiders.filter(e => !e.dead).length; set('obj', sandbox ? 'Free build' : phase === 'prep' ? `Wave ${wave + 1} in ${Math.ceil(phaseT)}s` : `Wave ${wave}`); set('obj2', sandbox ? 'No raiders. Build what you like' : phase === 'prep' ? 'Build your camp. Enter to start now' : `${left} raider${left === 1 ? '' : 's'} left`);
-  $('bar').classList.toggle('on', build.on); $('bhelp').classList.toggle('on', build.on); $('bkey').hidden = build.on; if (build.on) [...$('bar').children].forEach((el, i) => { el.classList.toggle('sel', i === build.sel); el.classList.toggle('poor', !sandbox && supplies < PIECES[i].cost); });
+  const left = toSpawn + raiders.filter(e => !e.dead).length; set('obj', sandbox ? 'Free build' : phase === 'prep' ? `Wave ${wave + 1} in ${Math.ceil(phaseT)}s` : `Wave ${wave}`); set('obj2', sandbox ? 'No raiders. Build what you like' : phase === 'prep' ? `Build your camp. ${touch.on ? 'Tap here' : 'Enter'} to start now` : `${left} raider${left === 1 ? '' : 's'} left`);
+  $('bar').classList.toggle('on', build.on); $('bhelp').classList.toggle('on', build.on); $('bkey').hidden = build.on; touchHud(); if (build.on) [...$('bar').children].forEach((el, i) => { el.classList.toggle('sel', i === build.sel); el.classList.toggle('poor', !sandbox && supplies < PIECES[i].cost); });
   const gap = build.on ? 5 : 5 + (P.bloom * 12 + P.move * 8) * (1 - P.ads) + (GUNS[P.gun].pellets > 1 ? 14 : 0) * (1 - P.ads); $('cross').style.setProperty('--g', gap + 'px'); $('cross').style.opacity = !build.on && P.ads > .6 ? 0 : P.sprint ? .35 : 1; $('dot').style.opacity = P.ads > .85 && !build.on && GUNS[P.gun].pellets === 1 ? 1 : 0;
   if ((bannerT -= dt) < 0) $('banner').classList.remove('on'); hintT -= dt; $('hint').style.opacity = hintT > 0 || P.near ? 1 : 0; if (hintT <= 0 && P.near) set('hint', P.near);
   const c = $('compass'), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H); g.textAlign = 'center'; const at = a => { let d = a - -P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < 1.35 ? W / 2 + d / 1.35 * W / 2 : null; }, fade = x => 1 - Math.pow(Math.abs(x / W * 2 - 1), 3);
@@ -975,7 +1012,7 @@ function hud(dt) {
 
 // ---------- menus and input ----------
 function showMenu() {
-  const over = mode === 'over', paused = mode === 'pause'; $('menu').hidden = mode === 'play'; $('hud').hidden = mode !== 'play';
+  const over = mode === 'over', paused = mode === 'pause'; $('menu').hidden = mode === 'play'; $('hud').hidden = mode !== 'play'; $('pad').hidden = mode !== 'play';
   set('mTitle', over ? (P.fell ? 'You fell' : 'Camp overrun') : paused ? 'Paused' : 'Holdout'); set('mText', over ? `You made it to wave ${wave} and took down ${kills}. Best wave cleared: ${best()}. Whatever is still standing stays put.` : paused ? 'Your camp is saved as you build.' : 'Build a camp in the clearing, then defend it from raiders. Every wave you survive earns more supplies.');
   set('go', over ? 'Try again' : paused ? 'Resume' : 'Defend your camp'); $('free').hidden = paused; $('wipe').hidden = paused; $('quit').hidden = !paused;
 }
@@ -983,16 +1020,16 @@ function start(sb) {
   sandbox = sb; Object.assign(P, { x: 2, z: 6, y: groundY(2, 6), vx: 0, vz: 0, vy: 0, yaw: .3, pitch: 0, hp: 100, hurtT: 9, gun: 0, reload: 0, swap: 0, nades: 2, kick: 0, ads: 0, stepOff: 0, run: false, pushT: 0, jumpT: 0, ammo: GUNS.map(g => ({ mag: g.mag, res: g.reserve })) });
   raiders = []; bullets = []; nades = []; parts = []; kills = 0; wave = 0; phase = 'prep'; phaseT = 60; toSpawn = 0; supplies = 150; build.on = false; $('feed').replaceChildren(); loadCamp();
   for (let n = 0; n < 40 && solids.some(b => over(P, b) && b.max[1] > P.y + STEP); n++) { P.z += 1; P.y = groundY(P.x, P.z); } // never start inside a wall
-  P.peak = P.y; play(); banner(sb ? 'Free build' : 'Set up camp', 'Press B to build');
+  P.peak = P.y; play(); banner(sb ? 'Free build' : 'Set up camp', touch.on ? 'Tap Build to begin' : 'Press B to build');
 }
-function play() { mode = 'play'; for (const k in keys) keys[k] = false; mouse.l = mouse.r = mouse.lp = false; mouse.x = null; audioOn(); showMenu(); lock(); }
+function play() { mode = 'play'; for (const k in keys) keys[k] = false; mouse.l = mouse.r = mouse.lp = false; mouse.x = null; touch.reset(); audioOn(); showMenu(); lock(); }
 function pause() { if (mode === 'play') { mode = 'pause'; showMenu(); } }
 // Mouse capture: some browsers return a promise, some don't, and Chrome refuses for a moment after Esc.
 // If it never arrives we play on without it, and holding the cursor near a side edge keeps you turning.
 let lockTry = 0;
 const askLock = () => { try { canvas.requestPointerLock()?.catch?.(() => { }); } catch { } };
 function lock() {
-  if (document.pointerLockElement) return; const n = ++lockTry; askLock(); if (noLock) return;
+  if (touch.on || document.pointerLockElement) return; const n = ++lockTry; askLock(); if (noLock) return;
   const missing = () => n === lockTry && mode === 'play' && !document.pointerLockElement;
   setTimeout(() => missing() && askLock(), 1400);
   setTimeout(() => { if (missing()) { noLock = true; hint('Move the mouse to a side edge to keep turning'); hintT = 4; } }, 2100);
@@ -1000,21 +1037,78 @@ function lock() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) noLock = false; else if (!noLock) pause(); });
 $('go').onclick = () => mode === 'pause' ? play() : start(mode === 'over' ? sandbox : false); $('free').onclick = () => start(true); $('quit').onclick = () => { mode = 'menu'; raiders = []; showMenu(); };
 let armed = 0; $('wipe').onclick = () => { if (!armed) { armed = 1; set('wipe', 'Click again to clear both camps'); setTimeout(() => { armed = 0; set('wipe', 'Clear saved camps'); }, 3000); return; } try { localStorage.removeItem('holdout-camp'); localStorage.removeItem('holdout-camp-build'); } catch { } loadCamp(); armed = 0; set('wipe', 'Camps cleared'); };
-addEventListener('mousemove', e => { if (mode !== 'play') return; mouse.x = e.clientX / innerWidth; const s = .0021 * look * lerp(1, .5, P.ads), x = clamp(e.movementX, -250, 250), y = clamp(e.movementY, -250, 250); P.yaw -= x * s; P.pitch = clamp(P.pitch - y * s, -1.5, 1.5); P.sway[0] = clamp(P.sway[0] + x * .00012, -.05, .05); P.sway[1] = clamp(P.sway[1] - y * .00012, -.05, .05); });
+addEventListener('mousemove', e => { if (mode !== 'play' || touch.on) return; mouse.x = e.clientX / innerWidth; const s = .0021 * look * lerp(1, .5, P.ads), x = clamp(e.movementX, -250, 250), y = clamp(e.movementY, -250, 250); P.yaw -= x * s; P.pitch = clamp(P.pitch - y * s, -1.5, 1.5); P.sway[0] = clamp(P.sway[0] + x * .00012, -.05, .05); P.sway[1] = clamp(P.sway[1] - y * .00012, -.05, .05); });
 canvas.addEventListener('mousedown', e => { if (mode !== 'play') return; lock(); if (e.button === 0) { mouse.l = mouse.lp = true; if (build.on) place(); } if (e.button === 2) { mouse.r = true; if (build.on) takeDown(); } });
-addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', pause);
+addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
 let look = 1; try { look = clamp(+localStorage.getItem('holdout-look') || 1, .3, 3); } catch { }
 $('look').value = look; $('look').oninput = e => { look = +e.target.value; try { localStorage.setItem('holdout-look', look); } catch { } };
 let tapT = 0, wheelT = 0; addEventListener('wheel', e => { if (mode !== 'play' || performance.now() - wheelT < 90 || !e.deltaY) return; wheelT = performance.now(); if (build.on) build.sel = (build.sel + Math.sign(e.deltaY) + PIECES.length) % PIECES.length; else swap((P.gun + Math.sign(e.deltaY) + GUNS.length) % GUNS.length); });
+function toggleBuild() { build.on = !build.on; build.spot = null; build.aim = null; P.reload = 0; snd.click(); }
 function swap(g) { if (g === P.gun || !GUNS[g]) return; P.gun = g; P.swap = .4; P.reload = 0; snd.click(); }
 addEventListener('keydown', e => {
   if (mode !== 'play') return; if (/^(Space|Tab|Arrow.*)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true;
   if (e.code === 'KeyW' || e.code === 'ArrowUp') { const t = performance.now(); if (t - tapT < 300) P.run = true; tapT = t; }
   if (e.code === 'Escape') { document.pointerLockElement ? document.exitPointerLock() : pause(); return; }
-  if (e.code === 'KeyB') { build.on = !build.on; build.spot = null; build.aim = null; P.reload = 0; snd.click(); } const n = /^Digit(\d)$/.exec(e.code)?.[1]; if (n) build.on ? PIECES[n - 1] && (build.sel = n - 1) : swap(n - 1);
+  if (e.code === 'KeyB') toggleBuild(); const n = /^Digit(\d)$/.exec(e.code)?.[1]; if (n) build.on ? PIECES[n - 1] && (build.sel = n - 1) : swap(n - 1);
   if (e.code === 'KeyR') build.on ? build.rot = (build.rot + 1) % 4 : startReload(); if (e.code === 'KeyQ' && !build.on) swap((P.gun + 1) % GUNS.length); if (e.code === 'KeyG') throwNade(); if (e.code === 'KeyX' && build.on) takeDown(); if (e.code === 'Enter' && phase === 'prep' && !sandbox) phaseT = 0;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+
+// ---------- touch ----------
+// left side: a stick appears under the thumb. Right side: drag to look, buttons in an arc round Fire.
+function setTouch(on) {
+  if (touch.on === on) return; touch.on = on; document.body.classList.toggle('touch', on); if (!on) { touch.reset(); return; }
+  if (!lowPower) { lowPower = true; grass.n = Math.floor(grass.n * .45); resScale = Math.min(resScale, 1.35); } if (document.pointerLockElement) document.exitPointerLock();
+}
+addEventListener('pointerdown', e => setTouch(e.pointerType === 'touch' || (e.pointerType === 'pen' && touch.on)), true);
+const STICK = 54;
+function stickTo(e) {
+  const t = touch.stick, dx = e.clientX - t.ox, dy = e.clientY - t.oy, d = Math.hypot(dx, dy), k = Math.min(1, d / STICK), v = k < .14 ? 0 : (k - .14) / .86;
+  t.x = d ? dx / d * v : 0; t.y = d ? dy / d * v : 0; P.run = dy < -STICK * 1.25 && Math.abs(dx) < -dy; // push well past the ring to run
+  $('knob').style.transform = `translate(${d ? dx / d * k * STICK : 0}px,${d ? dy / d * k * STICK : 0}px)`; $('stick').classList.toggle('run', P.run);
+}
+function lookBy(t, e) {
+  const k = .0062 * look * lerp(1, .45, P.ads), dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY;
+  P.yaw -= dx * k; P.pitch = clamp(P.pitch - dy * k * .85, -1.5, 1.5); P.sway[0] = clamp(P.sway[0] + dx * .0003, -.05, .05); P.sway[1] = clamp(P.sway[1] - dy * .0003, -.05, .05);
+}
+const ended = e => {
+  if (touch.stick?.id === e.pointerId) { touch.stick = null; P.run = false; $('stick').classList.remove('on', 'run'); $('stick').style.cssText = $('knob').style.cssText = ''; }
+  touch.looks.delete(e.pointerId); if (touch.fire === e.pointerId) { touch.fire = null; mouse.l = false; }
+};
+$('pad').addEventListener('pointerdown', e => {
+  if (mode !== 'play' || !touch.on) return; e.preventDefault();
+  if (e.clientX < innerWidth * .42 && !touch.stick) { touch.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }; const s = $('stick'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.classList.add('on'); stickTo(e); }
+  else touch.looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
+});
+addEventListener('pointermove', e => { if (mode !== 'play') return; if (touch.stick?.id === e.pointerId) stickTo(e); else { const t = touch.looks.get(e.pointerId); if (t) lookBy(t, e); } });
+addEventListener('pointerup', ended); addEventListener('pointercancel', ended);
+const acts = {
+  fire: e => { if (build.on) return place(); touch.fire = e.pointerId; mouse.l = mouse.lp = true; },
+  aim: () => { if (build.on) takeDown(); else touch.aim = !touch.aim; }, jump: () => { touch.crouch = false; P.jumpT = .15; }, crouch: () => { touch.crouch = !touch.crouch; },
+  reload: () => { if (build.on) build.rot = (build.rot + 1) % 4; else startReload(); }, nade: throwNade, swap: () => swap((P.gun + 1) % GUNS.length), build: () => { toggleBuild(); touch.aim = false; }, pause,
+};
+for (const b of $('tb').children) b.addEventListener('pointerdown', e => {
+  if (mode !== 'play') return; e.preventDefault(); if (e.pointerType === 'mouse' && e.button) return; b.classList.add('down');
+  if (b.id !== 'tpause') touch.looks.set(e.pointerId, { x: e.clientX, y: e.clientY }); // a thumb resting on a button can still steer
+  acts[b.id.slice(1)](e);
+});
+addEventListener('pointerup', () => { for (const b of $('tb').children) b.classList.remove('down'); }); addEventListener('pointercancel', () => { for (const b of $('tb').children) b.classList.remove('down'); });
+[...$('bar').children].forEach((el, i) => el.addEventListener('pointerdown', e => { e.preventDefault(); build.sel = i; }));
+$('wave').addEventListener('pointerdown', e => { e.preventDefault(); if (touch.on && phase === 'prep' && !sandbox) phaseT = 0; });
+for (const t of ['touchstart', 'touchmove']) for (const id of ['pad', 'hud']) $(id).addEventListener(t, e => e.cancelable && e.preventDefault(), { passive: false });
+for (const t of ['gesturestart', 'dblclick']) addEventListener(t, e => e.preventDefault());
+function touchHud() {
+  document.body.classList.toggle('building', build.on); if (!touch.on) return;
+  set('tfire', build.on ? 'Place' : 'Fire'); set('taim', build.on ? 'Remove' : 'Aim'); set('treload', build.on ? 'Turn' : 'Reload'); set('tbuild', build.on ? 'Done' : 'Build');
+  $('taim').classList.toggle('lit', touch.aim && !build.on); $('tcrouch').classList.toggle('lit', touch.crouch); $('tnade').classList.toggle('off', !sandbox && P.nades < 1);
+}
+// thumbs are less precise than a mouse, so ease the aim towards a visible raider that is already near the crosshair
+function aimHelp(dt) {
+  if (!touch.on || build.on || !(mouse.l || touch.aim)) return; let top = .11, hit = null; const o = eyePos();
+  for (const e of raiders) if (!e.dead && e.los) { const d = V.norm(V.sub([e.x, e.y + 1.15, e.z], o)); let y = Math.atan2(-d[0], -d[2]) - P.yaw; y = Math.atan2(Math.sin(y), Math.cos(y)); const p = Math.asin(d[1]) - P.pitch, a = Math.hypot(y, p); if (a < top) { top = a; hit = [y, p]; } }
+  if (hit) { const k = Math.min(1, dt * 4.5); P.yaw += hit[0] * k; P.pitch += hit[1] * k; }
+}
+canvas.addEventListener('webglcontextlost', () => { $('nogl').textContent = 'The phone reset the graphics. Reload the page to carry on; your camp is saved.'; $('nogl').hidden = false; });
 
 // ---------- loop ----------
 function tick(dt) {
@@ -1036,11 +1130,11 @@ function frame(now) {
   if (!settled && (checkT -= real) < 0) {
     checkT = 2;
     if (before && avg > before * .92) { resScale /= .8; settled = true; }
-    else if (avg > .023 && resScale > .75) { before = avg; resScale *= .8; } else before = 0;
+    else if (avg > .023 && resScale > (lowPower ? .55 : .75)) { before = avg; resScale *= .8; } else before = 0;
   }
   requestAnimationFrame(frame);
 }
-$('phone').hidden = !(matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) setTouch(true);
 P.ammo = GUNS.map(g => ({ mag: g.mag, res: g.reserve })); loadCamp(); showMenu(); requestAnimationFrame(frame);
 </script>
 
