@@ -77,6 +77,11 @@ body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-in
 @media(orientation:landscape) and (min-width:781px) and (max-width:900px){.touch .slot strong{font-size:11px}}
 @media(orientation:landscape) and (max-width:640px){.touch #obj2{max-width:138px;margin:0 auto}}
 @media(orientation:portrait) and (max-width:374px){.touch #treload{--x:27px;--y:236px}.touch #tnade{--x:89px;--y:248px}}
+#gfxl{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--dim)}#gfx{display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(243,234,217,.12)}
+#menu #gfx button{margin:0;padding:8px 14px;font-size:14px;border-radius:7px;background:none;color:var(--ink)}#menu #gfx button:hover{background:rgba(243,234,217,.14)}#menu #gfx button[aria-checked=true]{background:var(--amber);color:#2a1c08}.touch #menu #gfx button{min-height:42px}
+@media(max-height:480px){.touch #gfxl{margin-top:8px}}
+@media(max-height:480px) and (min-width:640px){.touch #gfxl,.touch #lookl{display:inline-flex;vertical-align:middle}.touch #lookl{margin:8px 0 0 22px}.touch #look{width:130px}}
+@media(max-width:374px){#gfxl{flex-wrap:wrap;gap:6px}}
 </style>
 </head>
 <body>
@@ -99,6 +104,7 @@ body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-in
 <div id="menu"><div>
   <h1 id="mTitle" class="cd">Holdout</h1><p id="mText"></p>
   <button id="go"></button><button id="free">Just build</button><button id="quit" hidden>Main menu</button><button id="wipe">Clear saved camps</button>
+  <div id="gfxl"><span id="gfxt">Graphics</span><div id="gfx" role="radiogroup" aria-labelledby="gfxt"><button role="radio">Simple</button><button role="radio">Balanced</button><button role="radio">Realistic</button></div></div>
   <label id="lookl">Look speed <input id="look" type="range" min="0.3" max="3" step="0.1"></label>
   <dl id="tkeys"><dt>Left thumb</dt><dd>Move. Push further to run</dd><dt>Right thumb</dt><dd>Drag to look</dd><dt>Fire</dt><dd>Hold, and drag to aim</dd><dt>Build</dt><dd>Pick a piece, then Place</dd></dl>
   <p id="turn">Turn your phone sideways for the best view.</p>
@@ -323,7 +329,7 @@ void main(){vec4 w=M*vec4(p,1.);
 // tx channels: r soft blotches, g pebbles, b fibres running along v, a fine grain
 const FS = `
 in vec3 vW,vN,vC,vL,vO;in float vE,vA;flat in float vM;out vec4 o;
-uniform vec3 eye;uniform mat4 SM;uniform sampler2DShadow sh;uniform sampler2D tx;uniform float ground;
+uniform vec3 eye;uniform mat4 SM;uniform sampler2DShadow sh;uniform sampler2D tx;uniform float ground,plain;
 uniform vec4 lp[8];uniform vec3 lc[8];uniform int nl;
 float shadow(vec3 N){vec4 s=SM*vec4(vW+N*.05,1.);vec3 q=s.xyz*.5+.5;q.z-=.0009;
  vec2 e=abs(q.xy-.5);float edge=smoothstep(.42,.49,max(e.x,e.y));if(edge>=1.)return 1.;
@@ -343,7 +349,8 @@ vec4 tri(vec3 p,vec3 n){
 float gh(vec2 p,float g){vec4 a=texture(tx,p*.42);float b=texture(tx,p.yx*1.13+.3).a;return mix(a.g*.72+a.r*.24+b*.18,a.r*.45+a.a*.3+b*.35,g);}
 void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float rough=.85,metal=0.,leaf=0.,cav=1.;
  int m=int(vM+.5);
- if(ground>.5){
+ if(plain>.5){a=max(mix(vec3(dot(a,vec3(.3,.59,.11))),a,1.22),0.);if(ground>.5)a*=.72+.5*texture(tx,vW.xz*.05).r;leaf=m==1?1.:0.;rough=1.;}
+ else if(ground>.5){
   float g=smoothstep(-.045,-.002,a.g-a.r);vec2 p=vW.xz;float h=gh(p,g),big=texture(tx,p*.031).r,mid=texture(tx,p.yx*.093+.4).r;
 #ifdef HI
   float k=1.-smoothstep(14.,46.,d);if(k>0.){float ex=gh(p+vec2(.018,0.),g)-h,ez=gh(p+vec2(0.,.018),g)-h;N=normalize(N-vec3(ex,0.,ez)*mix(2.6,1.7,g)*k);}
@@ -375,6 +382,7 @@ void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float
  vec3 spec=F*(al*al/(3.14159*dn*dn))*.25/max(mix(nl0*nv,1.,al)*1.,.08)*SC*nl0*s;
  vec3 R=reflect(D,N);vec3 env=mix(sky(R),amb*1.3,max(rough*.9,smoothstep(.1,-.25,R.y)));spec+=env*(f0+(1.-f0)*fr*(1.-rough)*(1.-rough))*cav*(leaf>.5?.35:1.);
  for(int i=0;i<nl;i++){vec3 t=lp[i].xyz-vW;float q=length(t);float at=max(1.-q/lp[i].w,0.);L+=lc[i]*at*at*(max(dot(N,t/q),0.)*.8+.2);}
+ if(plain>.5)spec=vec3(0.);
  vec3 col=a*(1.-metal*.8)*L+min(spec,vec3(6.))+a*vE*3.;
  float fog=1.-exp(-pow(d*.0074,1.8));vec3 fd=normalize(vec3(D.x,max(D.y,.03),D.z));
  if(vE<=.01)col=mix(col,sky(fd)*.9,fog);
@@ -494,13 +502,14 @@ gl.bindVertexArray(partVao); gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
 for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); gl.vertexAttribDivisor(k, 1); }
 gl.bindVertexArray(null);
 
-let resScale = Math.min(devicePixelRatio || 1, 1.5), lowPower = false, frameNo = 0, SM = null;
+// gfx: 0 simple (cartoon look), 1 balanced, 2 realistic. lowPower: a phone
+let resScale = Math.min(devicePixelRatio || 1, 1.5), lowPower = false, gfx = 2, frameNo = 0, SM = null;
 // Scenery that is off screen is skipped, and distant scenery uses simpler shapes.
 class Scatter {
-  constructor(near, far, items) { this.near = near; this.far = far; this.dark = far.share(); this.items = items; }
-  sort(f, see) { const a = [], b = [], lim = lowPower ? 20 : 34; for (const t of this.items) if (see(t.p, t.r)) (V.len(V.sub(t.p, f.eye)) < lim ? a : b).push(...t.d); this.near.instances(a); this.far.instances(b); }
-  shade(c) { const a = []; for (const t of this.items) if (Math.hypot(t.p[0] - c[0], t.p[2] - c[2]) < SMR * 1.45 + 8) a.push(...t.d); this.dark.instances(a); this.dark.draw(); }
-  draw() { this.near.draw(); this.far.draw(); }
+  constructor(near, far, items, toon = far) { this.near = near; this.far = far; this.dark = far.share(); this.toon = toon.share(); this.toonDark = toon.share(); this.items = items; }
+  sort(f, see) { const a = [], b = [], lim = gfx ? gfx < 2 ? 20 : 34 : 1e9; for (const t of this.items) if (see(t.p, t.r)) (V.len(V.sub(t.p, f.eye)) < lim ? a : b).push(...t.d); (gfx ? this.near : this.toon).instances(a); this.far.instances(b); }
+  shade(c) { const a = []; for (const t of this.items) if (Math.hypot(t.p[0] - c[0], t.p[2] - c[2]) < SMR * 1.45 + 8) a.push(...t.d); const m = gfx ? this.dark : this.toonDark; m.instances(a); m.draw(); }
+  draw() { if (gfx) { this.near.draw(); this.far.draw(); } else this.toon.draw(); }
 }
 // is a ball at p with radius r inside the camera's view?
 function viewer(cam, fov, asp) {
@@ -513,7 +522,7 @@ function render(f) {
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const asp = W / H, eye = [f.cam[12], f.cam[13], f.cam[14]], view = rigidInv(f.cam), VP = mul2(persp(f.fov, asp, .06, 420), view);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
-  const hi = !lowPower && postOK && targets(W, H), { main: pMain, sky: pSky, part: pPart } = shaders(hi), out = hi ? RT.ms : null;
+  const hi = gfx > 1 && postOK && targets(W, H), { main: pMain, sky: pSky, part: pPart } = shaders(hi), out = hi ? RT.ms : null;
   f.scene.upload();
 
   if (!lowPower || !SM || frameNo++ % 2) { // phones refresh shadows every other frame
@@ -531,14 +540,14 @@ function render(f) {
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   const u = pMain.u; gl.useProgram(pMain.p);
-  gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform1f(u.time, f.time); gl.uniform3fv(u.eye, eye); gl.uniform1i(u.sh, 0); gl.uniform1i(u.tx, 1);
+  gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform1f(u.time, f.time); gl.uniform3fv(u.eye, eye); gl.uniform1i(u.sh, 0); gl.uniform1i(u.tx, 1); gl.uniform1f(u.plain, gfx ? 0 : 1);
   const L = f.lights.slice(0, 8), a = new Float32Array(32), b = new Float32Array(24);
   L.forEach((l, k) => { a.set([...l.p, l.r], k * 4); b.set(l.c, k * 3); });
   gl.uniform4fv(u.lp, a); gl.uniform3fv(u.lc, b); gl.uniform1i(u.nl, L.length);
   gl.uniform1f(u.ground, 1); f.terrain.draw();
   gl.uniform1f(u.ground, 0); f.scene.draw();
   const see = viewer(f.cam, f.fov, asp); f.eye = eye; for (const m of f.statics) { m.sort(f, see); m.draw(); }
-  for (const g of f.grass) { const q = Math.hypot(g.p[0] - eye[0], g.p[2] - eye[2]); if (!see(g.p, 11)) continue; g.m.n = Math.floor(g.n * clamp(1.35 - q / (lowPower ? 34 : 56), 0, 1) * (lowPower ? .3 : 1)); g.m.draw(); }
+  for (const g of f.grass) { const q = Math.hypot(g.p[0] - eye[0], g.p[2] - eye[2]); if (!see(g.p, 11)) continue; g.m.n = Math.floor(g.n * clamp(1.35 - q / (gfx > 1 ? 56 : 34), 0, 1) * [.12, .3, 1][gfx]); g.m.draw(); }
 
   const r = [f.cam[0], f.cam[1], f.cam[2]], up = [f.cam[4], f.cam[5], f.cam[6]], t = Math.tan(f.fov / 2);
   gl.depthFunc(gl.LEQUAL); gl.useProgram(pSky.p); gl.bindVertexArray(skyVao);
@@ -611,6 +620,29 @@ function oakMesh(seed, far) { // branching trunk under clumps of separate leaves
     }
   }
   L.into(b, -.35); return b.mesh();
+}
+// the simple look's trees
+function toonPine(seed) {
+  const b = new Build(), r = rng(seed); b.add(lathe([[.34, -.8], [.24, .3], [.17, 3], [.03, 7.4]], 9), I(), rgb(0x5b4331));
+  const layers = 8;
+  for (let k = 0; k < layers; k++) {
+    const t = k / (layers - 1), y = 1.5 + t * 5.3, rad = lerp(1.95, .35, Math.pow(t, .85)), h = lerp(1.7, 1.25, t), seg = 16;
+    const g = lathe([[.02, h * .42], [rad * .55, h * .1], [rad, -h * .18], [rad * .62, h * .34], [rad * .28, h * .75], [.01, h * 1.15]], seg);
+    g.p = g.p.map((p, n) => { const j = n % seg, w = 1 + (j % 2 ? .13 : -.13) + (r() - .5) * .16; return [p[0] * w, p[1] - (j % 2 ? .1 : 0) * Math.hypot(p[0], p[2]) + (r() - .5) * .06, p[2] * w]; });
+    normals(g); const c = rgb([0x3f5a35, 0x486639, 0x35502f][k % 3]);
+    b.add(g, mm(T((r() - .5) * .14, y, (r() - .5) * .14), RY(r() * 6)), (q, p) => vary(c, .62 + .75 * Math.hypot(p[0], p[2]) / rad), q => -.12 * q[1]);
+  }
+  return b.mesh();
+}
+function toonOak(seed) {
+  const b = new Build(), r = rng(seed); b.add(lathe([[.42, -.8], [.27, .5], [.21, 2.4], [.12, 3.8]], 9), I(), rgb(0x6a5140));
+  for (let k = 0; k < 7; k++) {
+    const a = k * 2.4, d = k ? 1.15 : 0, p = [Math.cos(a) * d, 3.7 + (k ? r() * 1.2 : 1.3), Math.sin(a) * d], s = 1.05 + r() * .5;
+    b.rod([0, 2.1, 0], p, .1, .05, rgb(0x6a5140), 6);
+    const c = rgb([0xa07a35, 0x8c8138, 0xb06a2c][(k + seed) % 3]);
+    b.add(blob(2, .30, 3.2, k * 9 + seed, s, s * .8, s), T(...p), (q, l) => vary(c, .7 + .4 * (l[1] / s + .5)), -.4);
+  }
+  return b.mesh();
 }
 const rockMesh = (s, far) => new Build(2).add(blob(far ? 2 : 4, .34, 1.7, s * 13, 1, .72, .9), I(), (q, l) => l[1] > .35 ? rgb(0x7b8062) : vary(STONE, .8 + .3 * noise(l[0] * 3, l[1] * 3, l[2] * 3))).mesh();
 function grassMesh() {
@@ -820,7 +852,7 @@ const terrain = (() => {
 const scenery = [], statics = [];
 const box = (x, y, z, hx, hy, hz, o = {}) => ({ min: [x - hx, y - hy, z - hz], max: [x + hx, y + hy, z + hz], ...o });
 (() => {
-  const r = rng(42), pair = (f, s) => [f(s), f(s, true)], trees = [...[1, 2, 3].map(s => pair(pineMesh, s)), ...[1, 2].map(s => pair(oakMesh, s))], rocks = [1, 2, 3].map(s => pair(rockMesh, s)), out = new Map(), used = [];
+  const r = rng(42), pair = (f, s, t) => [f(s), f(s, true), t && t(s)], trees = [...[1, 2, 3].map(s => pair(pineMesh, s, toonPine)), ...[1, 2].map(s => pair(oakMesh, s, toonOak))], rocks = [1, 2, 3].map(s => pair(rockMesh, s)), out = new Map(), used = [];
   const put = (m, mat, t) => { if (!out.has(m)) out.set(m, []); const k = Math.hypot(mat[0], mat[1], mat[2]), tree = trees.includes(m); out.get(m).push({ d: [...mat, ...t], p: [mat[12], mat[13] + (tree ? 3.6 * k : 0), mat[14]], r: (tree ? 4.8 : 1.6) * k }); };
   let made = 0;
   for (let k = 0; k < 6000 && made < 300; k++) {
@@ -837,7 +869,7 @@ const box = (x, y, z, hx, hy, hz, o = {}) => ({ min: [x - hx, y - hy, z - hz], m
     put(rocks[k % 3], mm(T(x, y + s * .15, z), RY(r() * 6), S(s, s * (.8 + r() * .5), s)), [1, 1, 1, 1]);
     if (d < EDGE + 4) scenery.push(box(x, y + s * .2, z, s * .74, s * .62, s * .7));
   }
-  for (const [m, a] of out) statics.push(new Scatter(...m, a));
+  for (const [m, a] of out) statics.push(new Scatter(m[0], m[1], a, m[2]));
 })();
 const grass = (() => {
   const r = rng(77), cells = new Map(), blade = grassMesh();
@@ -1152,7 +1184,7 @@ function draw() {
   F.parts = [];
   for (const p of parts) { const k = p.t / p.life, a = p.a * (1 - k) * Math.min(1, p.t * 30 + .3); F.parts.push(...p.p, p.s + p.gs * k, ...p.c, p.add ? -a : a); }
   if (!menu && mode !== 'over') {
-    const m = gunMat(), G = GUNS[P.gun]; F.vm.add(G.mesh, m, [1, 1, 1, postOK && !lowPower ? 0 : 1]); // alpha 0 keeps the world's contact shading off the gun
+    const m = gunMat(), G = GUNS[P.gun]; F.vm.add(G.mesh, m, [1, 1, 1, postOK && gfx > 1 ? 0 : 1]); // alpha 0 keeps the world's contact shading off the gun
     if (flash > .3) { const z = xf(m, G.mesh.muzzle); F.parts.push(...z, .15 + rnd(.1), 1, .65, .25, -1, ...z, .07, 1, .95, .7, -1); F.lights.unshift({ p: z, r: 9, c: [5 * flash, 3 * flash, 1.2 * flash] }); }
     const s = build.spot; if (build.on && s) F.ghost.add(s.def.mesh, mm(T(s.x, s.y, s.z), RY(s.rot * Math.PI / 2), S(1.004)), s.why ? [2.2, .4, .3, .5] : [.75, 1.9, 1, .55]);
   }
@@ -1210,6 +1242,13 @@ let armed = 0; $('wipe').onclick = () => { if (!armed) { armed = 1; set('wipe', 
 addEventListener('mousemove', e => { if (mode !== 'play' || touch.on) return; mouse.x = e.clientX / innerWidth; const s = .0021 * look * lerp(1, .5, P.ads), x = clamp(e.movementX, -250, 250), y = clamp(e.movementY, -250, 250); P.yaw -= x * s; P.pitch = clamp(P.pitch - y * s, -1.5, 1.5); P.sway[0] = clamp(P.sway[0] + x * .00012, -.05, .05); P.sway[1] = clamp(P.sway[1] - y * .00012, -.05, .05); });
 canvas.addEventListener('mousedown', e => { if (mode !== 'play') return; lock(); if (e.button === 0) { mouse.l = mouse.lp = true; if (build.on) place(); } if (e.button === 2) { mouse.r = true; if (build.on) takeDown(); } });
 addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+// graphics choice: null until the player picks one, then remembered on this device
+let gfxPick = null; try { const v = localStorage.getItem('holdout-gfx'); if (v === '0' || v === '1' || v === '2') gfxPick = +v; } catch { }
+function setGfx(n) {
+  gfx = n; resScale = Math.min(devicePixelRatio || 1, lowPower ? 1.35 : 1.5); SM = null; settled = false; before = 0; checkT = 3;
+  [...$('gfx').children].forEach((b, i) => b.setAttribute('aria-checked', i === n));
+}
+[...$('gfx').children].forEach((b, i) => b.onclick = () => { gfxPick = i; setGfx(i); try { localStorage.setItem('holdout-gfx', i); } catch { } });
 let look = 1; try { look = clamp(+localStorage.getItem('holdout-look') || 1, .3, 3); } catch { }
 $('look').value = look; $('look').oninput = e => { look = +e.target.value; try { localStorage.setItem('holdout-look', look); } catch { } };
 let tapT = 0, wheelT = 0; addEventListener('wheel', e => { if (mode !== 'play' || performance.now() - wheelT < 90 || !e.deltaY) return; wheelT = performance.now(); if (build.on) build.sel = (build.sel + Math.sign(e.deltaY) + PIECES.length) % PIECES.length; else swap((P.gun + Math.sign(e.deltaY) + GUNS.length) % GUNS.length); });
@@ -1228,7 +1267,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 // left side: a stick appears under the thumb. Right side: drag to look, buttons in an arc round Fire.
 function setTouch(on) {
   if (touch.on === on) return; touch.on = on; document.body.classList.toggle('touch', on); if (!on) { touch.reset(); return; }
-  if (!lowPower) { lowPower = true; resScale = Math.min(resScale, 1.35); } if (document.pointerLockElement) document.exitPointerLock();
+  if (!lowPower) { lowPower = true; setGfx(gfxPick ?? 1); } if (document.pointerLockElement) document.exitPointerLock();
 }
 addEventListener('pointerdown', e => setTouch(e.pointerType === 'touch' || (e.pointerType === 'pen' && touch.on)), true);
 const STICK = 54;
@@ -1300,12 +1339,12 @@ function frame(now) {
   if (!settled && (checkT -= real) < 0) {
     checkT = 2;
     if (before && avg > before * .92) { resScale /= .8; settled = true; }
-    else if (avg > .023 && resScale > (lowPower ? .55 : .75)) { before = avg; resScale *= .8; } else if (avg > .03 && !before && postOK && !lowPower) { postOK = false; settled = true; } else before = 0;
+    else if (avg > .023 && resScale > (lowPower ? .55 : .75)) { before = avg; resScale *= .8; } else if (avg > .03 && !before && gfx > 1 && gfxPick === null) { setGfx(1); settled = true; } // never overrule a choice the player made else before = 0;
   }
   requestAnimationFrame(frame);
 }
 if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) setTouch(true);
-P.ammo = GUNS.map(g => ({ mag: g.mag, res: g.reserve })); loadCamp(); showMenu(); requestAnimationFrame(frame);
+P.ammo = GUNS.map(g => ({ mag: g.mag, res: g.reserve })); loadCamp(); setGfx(gfxPick ?? (lowPower ? 1 : 2)); showMenu(); requestAnimationFrame(frame);
 </script>
 
 </body>
