@@ -1,6 +1,6 @@
-// Holdout relay: passes messages between the host of a room and up to three friends. It stores nothing.
+// Holdout relay: passes messages between the host of a room and up to seven friends. It stores nothing.
 import { DurableObject } from 'cloudflare:workers';
-const SITE = 'https://jackwhettingsteel.github.io', FRIENDS = 3;
+const SITE = 'https://jackwhettingsteel.github.io', FRIENDS = 7;
 export default {
   async fetch(req, env) {
     const code = /^\/r\/([A-Z2-9]{6})$/.exec(new URL(req.url).pathname)?.[1];
