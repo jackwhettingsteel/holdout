@@ -86,6 +86,8 @@ body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-in
 #coCode{width:92px;padding:6px 8px;border:0;border-radius:7px;background:rgba(0,0,0,.35);color:var(--ink);font:600 16px "Avenir Next",sans-serif;text-transform:uppercase;letter-spacing:.06em;user-select:text;-webkit-user-select:text}#coNote{color:var(--amber);font-size:15px;font-weight:600}#coNote:not(:empty){margin-top:10px}#team{font-size:14px;color:var(--dim)}.touch #team{display:none}
 #bossb{width:260px;height:7px;margin:5px auto 0;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden}#bossb i{display:block;height:100%;background:var(--hot);transform-origin:left}
 #shop{position:fixed;inset:0;display:flex;padding:20px max(20px,env(safe-area-inset-left));overflow-y:auto;background:rgba(20,16,12,.84);touch-action:pan-y;z-index:3}#shop>div{width:min(860px,100%);margin:auto}#shop h1{font-size:clamp(34px,6vw,56px)}#shopS{margin:4px 0 14px;color:var(--amber);font-size:18px;font-weight:600}
+#host{position:fixed;inset:0;display:flex;padding:20px max(20px,env(safe-area-inset-left));overflow-y:auto;background:#1a1511;touch-action:pan-y;z-index:3}#host>div{width:min(760px,100%);margin:auto}#host h1{font-size:clamp(34px,6vw,56px)}#hostB{position:sticky;top:-20px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;background:#1a1511}#hostS{margin:0;color:var(--amber);font-size:16px;font-weight:600;min-height:1.4em}#host h2{margin:16px 0 6px;font-size:14px;font-weight:600;color:var(--dim)}
+#host button{margin:0;min-height:44px;padding:8px 13px;font-size:15px}#host button:disabled{opacity:.45;cursor:default}.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.hrow b{flex:1 1 84px;font-size:16px}.hrow i{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:3px}#hostJ{margin:8px 0 16px}#hostW{width:84px;min-height:44px;padding:6px 10px;border:0;border-radius:7px;background:rgba(243,234,217,.12);color:var(--ink);font:600 16px "Avenir Next",sans-serif;user-select:text;-webkit-user-select:text}#host #hostX{flex:none;background:var(--amber);color:#2a1c08}
 #goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}#goods button{position:relative;margin:0;padding:12px;text-align:left;font-size:16px;line-height:1.25}#goods span{display:block;color:var(--dim);font-size:13px;font-weight:500}#goods em{display:block;margin-top:6px;color:var(--amber);font-style:normal}#goods button:disabled{opacity:.45;cursor:default}#leave{position:sticky;bottom:0;background:var(--amber);color:#2a1c08}
 #tb #ttrade{left:50%;right:auto;bottom:calc(var(--b) + 6px);width:92px;height:50px;margin-left:-46px;border-radius:12px;background:var(--amber);color:#2a1c08;font-size:16px}@media(orientation:portrait){#tb #ttrade{bottom:calc(var(--b) + 300px)}}
 </style>
@@ -109,7 +111,7 @@ body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-in
 </div>
 <div id="menu"><div>
   <h1 id="mTitle" class="cd">Holdout</h1><p id="mText"></p>
-  <button id="go"></button><button id="free">Just build</button><button id="quit" hidden>Main menu</button><button id="wipe">Clear saved camps</button>
+  <button id="go"></button><button id="free">Just build</button><button id="quit" hidden>Main menu</button><button id="tools" hidden>Host tools</button><button id="wipe">Clear saved camps</button>
   <div class="segl"><span id="erat">Mode</span><div id="era" class="seg" role="radiogroup" aria-labelledby="erat"><button role="radio">Normal</button><button role="radio">Dinosaur era</button></div></div>
   <div class="segl" id="co"><span>Friends</span><div class="seg"><button id="coHost">Start a room</button><input id="coCode" maxlength="6" placeholder="Code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="coJoin">Join</button></div></div><p id="coNote" role="status"></p>
   <div class="segl" id="ffl" hidden><span id="fft">Friendly fire</span><div id="ff" class="seg" role="radiogroup" aria-labelledby="fft"><button role="radio">Off</button><button role="radio">On</button></div></div>
@@ -117,9 +119,10 @@ body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-in
   <label id="lookl">Look speed <input id="look" type="range" min="0.3" max="3" step="0.1"></label>
   <dl id="tkeys"><dt>Left thumb</dt><dd>Move. Push further to run</dd><dt>Right thumb</dt><dd>Drag to look</dd><dt>Fire</dt><dd>Hold, and drag to aim</dd><dt>Build</dt><dd>Pick a piece, then Place</dd></dl>
   <p id="turn">Turn your phone sideways for the best view.</p>
-  <dl id="keys"><dt><kbd>W A S D</kbd></dt><dd>Move</dd><dt><kbd>← →</kbd></dt><dd>Turn without a mouse</dd><dt><kbd>W W</kbd></dt><dd>Double-tap to run</dd><dt><kbd>B</kbd></dt><dd>Build</dd><dt><kbd>Click</kbd></dt><dd>Shoot</dd><dt><kbd>R</kbd></dt><dd>Reload, rotate</dd><dt><kbd>Right click</kbd></dt><dd>Aim</dd><dt><kbd>1 to 9</kbd></dt><dd>Pick gun, Q for next</dd><dt><kbd>Shift</kbd></dt><dd>Run (hold)</dd><dt><kbd>G</kbd></dt><dd>Grenade</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>C</kbd></dt><dd>Crouch</dd><dt><kbd>V</kbd></dt><dd>Knife</dd><dt><kbd>E</kbd></dt><dd>Trade with the merchant</dd></dl>
+  <dl id="keys"><dt><kbd>W A S D</kbd></dt><dd>Move</dd><dt><kbd>← →</kbd></dt><dd>Turn without a mouse</dd><dt><kbd>W W</kbd></dt><dd>Double-tap to run</dd><dt><kbd>B</kbd></dt><dd>Build</dd><dt><kbd>Click</kbd></dt><dd>Shoot</dd><dt><kbd>R</kbd></dt><dd>Reload, rotate</dd><dt><kbd>Right click</kbd></dt><dd>Aim</dd><dt><kbd>1 to 9</kbd></dt><dd>Pick gun, Q for next</dd><dt><kbd>Shift</kbd></dt><dd>Run (hold)</dd><dt><kbd>G</kbd></dt><dd>Grenade</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>C</kbd></dt><dd>Crouch</dd><dt><kbd>V</kbd></dt><dd>Knife</dd><dt><kbd>H</kbd></dt><dd>Host tools, in a room</dd><dt><kbd>E</kbd></dt><dd>Trade with the merchant</dd></dl>
 </div></div>
 <div id="shop" hidden><div><h1 class="cd">Merchant</h1><p id="shopS"></p><div id="goods"></div><button id="leave">Back to camp</button></div></div>
+<div id="host" hidden><div><h1 class="cd">Host tools</h1><div id="hostB"><p id="hostS" role="status"></p><button id="hostX">Back to game</button></div><h2>Players</h2><div id="hostP"></div><h2>Everyone</h2><div id="hostT" class="hgrid"></div><h2>Game</h2><div id="hostG" class="hgrid"></div><div class="hrow" id="hostJ"><label for="hostW">Go to wave</label><input id="hostW" type="number" inputmode="numeric" min="1" max="200" value="10"><button id="hostGo">Go</button></div></div></div>
 <div id="nogl" hidden>This game needs WebGL 2. Try a current version of Chrome or Safari.</div>
 <script>
 // Small WebGL2 renderer: maths, geometry helpers, shaders, shadows. No dependencies.
@@ -974,7 +977,7 @@ const volcanoMesh = (() => { const b = new Build(2), g = lathe(dense([[150, -30]
 'use strict';
 const RELAY = 'wss://holdout-relay.jackpw51.workers.dev'; // the relay in relay/. Empty hides co-op
 const relayURL = location.protocol === 'http:' ? `ws://${location.hostname}:8792` : RELAY;
-const coop = { on: false, host: false, id: 0, code: '', ws: null, q: [], t: 0, dirty: false, pays: new Map(), n: 0, note: '', fresh: false, ff: false };
+const coop = { on: false, host: false, id: 0, code: '', ws: null, q: [], t: 0, dirty: false, pays: new Map(), n: 0, note: '', fresh: false, ff: false, god: false, lock: false, cheat: false, out: new Set() };
 let mates = [];
 const TEAM = [0x3f7fd0, 0x4fae5a, 0xe0a23a, 0xd0609a, 0x8a5fd0, 0x3fb8b0, 0xd8d4c4, 0xb8402f], SEATS = TEAM.length;
 // how much harder a wave gets: each of the first three friends counts fully, the rest half
@@ -997,11 +1000,11 @@ const WHY = { 4000: 'The host left, so the game ended.', 4001: 'That room code i
 function coopOpen(host, code) {
   if (coop.ws) return; coop.note = 'Connecting…'; showMenu(); let ws; try { ws = new WebSocket(`${relayURL}/r/${code}${host ? '?h=1' : ''}`); } catch { coop.note = 'Could not connect.'; return showMenu(); }
   coop.ws = ws; const slow = setTimeout(() => !coop.on && ws.close(), 9000);
-  ws.onmessage = m => { if (ws !== coop.ws) return; try { const from = coop.on && coop.host ? +m.data[0] : 0, d = JSON.parse(coop.on && coop.host ? m.data.slice(1) : m.data); if (d.t === 'hi') { clearTimeout(slow); Object.assign(coop, { on: true, host, id: d.id, code, q: [], note: '', dirty: true, fresh: true, ff: host && ffSaved() }); mates = []; coop.pays.clear(); if (host) keepGoing(); showMenu(); } else coop.host ? fromFriend(from, d) : fromHost(d); } catch (e) { console.warn('Skipped a bad co-op message', e); } };
+  ws.onmessage = m => { if (ws !== coop.ws) return; try { const from = coop.on && coop.host ? +m.data[0] : 0, d = JSON.parse(coop.on && coop.host ? m.data.slice(1) : m.data); if (d.t === 'hi') { clearTimeout(slow); Object.assign(coop, { on: true, host, id: d.id, code, q: [], note: '', dirty: true, fresh: true, ff: host && ffSaved(), god: false, lock: false, cheat: false, out: new Set() }); mates = []; coop.pays.clear(); if (host) keepGoing(); showMenu(); } else coop.host ? fromFriend(from, d) : fromHost(d); } catch (e) { console.warn('Skipped a bad co-op message', e); } };
   ws.onclose = e => { clearTimeout(slow); if (ws === coop.ws) coopEnd(WHY[e.code] || (coop.on ? 'The connection dropped.' : 'Could not connect. Check your internet and try again.')); };
 }
 function coopEnd(note) {
-  const was = coop.on, host = coop.host, ws = coop.ws; coop.ws = null; coop.on = coop.host = coop.ff = false; coop.id = 0; coop.note = note || ''; mates = []; ws?.close(); if (!was) return showMenu();
+  const was = coop.on, host = coop.host, ws = coop.ws; coop.ws = null; coop.on = coop.host = coop.ff = coop.god = coop.lock = false; $('host').hidden = true; coop.id = 0; coop.note = note || ''; mates = []; ws?.close(); if (!was) return showMenu();
   if (host) { if (P.down) getUp(50); if (mode === 'play' || mode === 'pause' || mode === 'shop') feed('Friends disconnected. Playing on alone', 'bad'); }
   else { mode = 'menu'; raiders = []; arrows = []; nades = []; stall = null; P.down = false; $('shop').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); let n = 0; try { n = localStorage.getItem('holdout-era') === '1' ? 1 : 0; } catch { } setEra(n); }
   showMenu();
@@ -1036,7 +1039,7 @@ function seat(id, a) {
 function flush() {
   if (coop.ws?.readyState !== 1) return; let o;
   if (coop.host) {
-    const kinds = Object.keys(KINDS); o = { m: [[0, packMe()], ...mates.filter(m => m.seen).map(m => [m.id, [r2(m.tx), r2(m.ty), r2(m.tz), r2(m.tyaw), r2(m.pitch), m.eye, m.move, m.hp, m.gun, (m.down ? 1 : 0) | (m.crouch ? 2 : 0)]])], w: [wave, phase === 'prep' ? 1 : 0, r2(phaseT), toSpawn, supplies, merchantGone ? 1 : 0, coop.ff ? 1 : 0], st: stall && [r2(stall.x), r2(stall.y), r2(stall.z), r2(stall.yaw)],
+    const kinds = Object.keys(KINDS); o = { m: [[0, packMe()], ...mates.filter(m => m.seen).map(m => [m.id, [r2(m.tx), r2(m.ty), r2(m.tz), r2(m.tyaw), r2(m.pitch), m.eye, m.move, m.hp, m.gun, (m.down ? 1 : 0) | (m.crouch ? 2 : 0)]])], w: [wave, phase === 'prep' ? 1 : 0, r2(phaseT), toSpawn, supplies, merchantGone ? 1 : 0, coop.ff ? 1 : 0, coop.god ? 1 : 0, coop.cheat ? 1 : 0], st: stall && [r2(stall.x), r2(stall.y), r2(stall.z), r2(stall.yaw)],
       f: raiders.map(e => [e.id, kinds.indexOf(e.kind), r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.ceil(e.hp), Math.ceil(e.full), r2(e.move), (e.dead ? 1 : 0) | (e.calm ? 2 : 0) | (e.los ? 4 : 0) | (e.fall > 0 ? 8 : 0), r2(e.swing || 0)]), g: nades.map(n => [...r3(n.p), r2(n.t)]) };
     if (coop.dirty) { coop.dirty = false; o.c = packCamp(); }
   } else o = { p: packMe() };
@@ -1048,7 +1051,9 @@ function show(o) {
   else if (o.t === 'ar' && v3(o.p) && v3(o.v)) arrows.push({ p: o.p, v: o.v, t: 6, own: !o.foe, ghost: true }); else if (o.t === 'feed') feed(String(o.x).slice(0, 60), 'bad'); else return false; return true;
 }
 function fromFriend(id, d) {
-  if (!(id >= 1 && id < SEATS)) return; if (d.t === 'join') { mates = mates.filter(m => m.id !== id); coop.dirty = true; if (live()) { ev({ t: 'start', to: id, era }); feed(`${nameOf(id)} joined`, 'good'); } mates.push({ id, x: 2, y: groundY(2, 6), z: 6, tx: 2, ty: groundY(2, 6), tz: 6, yaw: 0, tyaw: 0, pitch: 0, eye: 1.64, move: 0, hp: 100, gun: 0, r: .3, h: 1.8, phase: 0, vx: 0, vz: 0, down: true, seen: false }); return showMenu(); }
+  if (!(id >= 1 && id < SEATS)) return; if (coop.out.has(id)) { if (d.t === 'left' || d.t === 'join') coop.out.delete(id); if (d.t !== 'join') return; }
+  if (d.t === 'join' && coop.lock) return turnAway(id, 'lock');
+  if (d.t === 'join') { mates = mates.filter(m => m.id !== id); coop.dirty = true; if (live()) { ev({ t: 'start', to: id, era }); feed(`${nameOf(id)} joined`, 'good'); } mates.push({ id, x: 2, y: groundY(2, 6), z: 6, tx: 2, ty: groundY(2, 6), tz: 6, yaw: 0, tyaw: 0, pitch: 0, eye: 1.64, move: 0, hp: 100, gun: 0, r: .3, h: 1.8, phase: 0, vx: 0, vz: 0, down: true, seen: false }); return showMenu(); }
   if (d.t === 'left') { mates = mates.filter(m => m.id !== id); feed(`${nameOf(id)} left`, 'bad'); return showMenu(); }
   const m = seat(id, d.p); if (!m || !Array.isArray(d.e) || !live()) return;
   for (const o of d.e.slice(0, 80)) {
@@ -1063,10 +1068,12 @@ function fromFriend(id, d) {
   }
 }
 function fromHost(d) {
+  const out = d.e?.find(o => o.t === 'out' && o.to === coop.id); if (out) return coopEnd(out.why === 'lock' ? 'The host has locked that room.' : 'The host removed you from the room.');
   for (const o of d.e || []) if (o.t === 'start' && (o.to === undefined || o.to === coop.id)) { setEra(o.era ? 1 : 0); coop.fresh = true; start(false); }
   if (d.c) unpackCamp(d.c);
   if (d.m) { for (const [id, a] of d.m) if (id !== coop.id) seat(id, a); mates = mates.filter(m => d.m.some(q => q[0] === m.id)); }
   if (d.w && coop.ff !== !!d.w[6]) { coop.ff = !!d.w[6]; if (mode !== 'play' && mode !== 'shop') showMenu(); }
+  if (d.w) { coop.god = !!d.w[7]; coop.cheat = !!d.w[8]; }
   if (d.w && live()) {
     const was = phase; [wave, , phaseT, toSpawn, supplies] = d.w; phase = d.w[1] ? 'prep' : 'fight'; merchantGone = !!d.w[5]; if (was === 'fight' && phase === 'prep') waveDone(); stall = d.st && { x: d.st[0], y: d.st[1], z: d.st[2], yaw: d.st[3] };
     const kinds = Object.keys(KINDS), old = new Map(raiders.map(e => [e.id, e]));
@@ -1079,7 +1086,7 @@ function fromHost(d) {
   for (const o of d.e || []) {
     if (o.to !== undefined && o.to !== coop.id || o.by === coop.id && o.t !== 'kill') continue;
     if (o.t === 'over') { if (live()) { mode = 'over'; $('shop').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); showMenu(); } } else if (!live()) continue;
-    else if (o.t === 'say') { banner(o.a, o.b); if (o.s) snd[o.s]?.(); } else if (o.t === 'up') getUp(100); else if (o.t === 'hurt') hurtMe(o.d, o.f); else if (o.t === 'boom') boom(o.p, o.who);
+    else if (o.t === 'say') { banner(o.a, o.b); if (o.s) snd[o.s]?.(); } else if (o.t === 'up') getUp(100); else if (o.t === 'adm') admDo(o); else if (o.t === 'hurt') hurtMe(o.d, o.f); else if (o.t === 'boom') boom(o.p, o.who);
     else if (o.t === 'kill') { lootAmmo(); feed(o.x, 'good', o.l); if (o.by === coop.id) { mark(true, false); snd.kill(); } } else if (o.t === 'paid') { const then = coop.pays.get(o.k); coop.pays.delete(o.k); if (o.ok) then?.(); else hint('Not enough supplies'); if (mode === 'shop') shopDraw(); } else show(o);
   }
 }
@@ -1093,9 +1100,67 @@ function coopTick(dt) {
     else if (mates.some(m => m.seen && m.down && Math.hypot(m.x - P.x, m.z - P.z) < 2.4)) P.near = 'Helping them up. Stay close';
     if (coop.host && !standing().length) { const tent = camp.find(c => c.def.id === 'tent'); if (tent) { removePiece(tent); getUp(100); ev({ t: 'up' }); for (const m of mates) m.down = false; say('Back on your feet', 'That used up your tent'); } else gameOver(); }
   }
-  if ((coop.t -= dt) <= 0) { coop.t = Math.max(0, coop.t + 1 / (live() ? 15 : 3)); flush(); }
+  toolsTick(); if ((coop.t -= dt) <= 0) { coop.t = Math.max(0, coop.t + 1 / (live() ? 15 : 3)); flush(); }
 }
 function drawMates(B) { for (const m of mates) { if (!m.seen) continue; drawFoe(B, { k: {}, kind: 'mate' + m.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw, phase: m.phase, move: Math.min(1, m.move), flinch: 0, swing: 0, dead: m.down ? .6 : 0, fall: 1 }); const h = m.down ? 1.1 : 2.15; B.add(m.down ? helpMesh : tagMesh[m.id], mm(T(m.x, m.y + h + Math.sin(time * 3) * .05, m.z), RY(time * 2))); } }
+</script>
+<script>
+// Host tools: the player who made the room can look after the team and steer the game. Friends never get this panel,
+// and the host's game ignores commands from anyone else.
+'use strict';
+let toolsNote = '', toolsSig = '', kickArm = 0;
+const adm = (a, o = {}) => ev({ t: 'adm', a, ...o });
+// what a command does to one player; runs on that player's own device
+function admDo(o) {
+  if (o.a === 'heal') { getUp(100); P.hp = 100; }
+  else if (o.a === 'ammo') { GUNS.forEach((g, i) => { P.ammo[i].mag = g.mag; P.ammo[i].res = g.max; }); P.reload = 0; P.nades = 6; }
+  else if (o.a === 'guns') P.own = [...new Set([...P.own, ...GUNS.keys()])];
+  else if (o.a === 'bring' && v3(o.p)) { const a = coop.id * .8; Object.assign(P, { x: o.p[0] + Math.cos(a) * 1.6, z: o.p[2] + Math.sin(a) * 1.6, vx: 0, vz: 0, vy: 0, run: false }); P.y = groundY(P.x, P.z); unwall(); P.peak = P.y; }
+}
+const cheat = () => { coop.cheat = true; };
+// id: one player, or undefined for the whole team
+function admTeam(a, id, o = {}) {
+  if (!hosting() || !live()) return; o = { ...o, a }; if (a !== 'bring') cheat();
+  if (a === 'heal') for (const m of mates) if (id === undefined || m.id === id) m.down = false;
+  if ((id === undefined || id === 0) && a !== 'bring') admDo(o); if (id !== 0) adm(a, { ...o, to: id });
+}
+function turnAway(id, why) { coop.out.add(id); ev({ t: 'out', to: id, why }); mates = mates.filter(m => m.id !== id); }
+function kick(id) { if (!hosting() || !mates.some(m => m.id === id)) return; turnAway(id, 'kick'); feed(`${nameOf(id)} was removed`, 'bad'); showMenu(); }
+function endWave() { cheat(); toSpawn = 0; specials = []; for (const e of foesLeft()) { e.dead = .001; e.hp = 0; } }
+function goWave(n) { cheat(); raiders = []; stall = null; nades = []; specials = []; toSpawn = 0; wave = n - 1; phase = 'prep'; phaseT = 10; say(`Wave ${n} is next`, 'The host skipped ahead. 10 seconds'); }
+function callMerchant() {
+  if (raiders.some(e => e.calm && !e.dead)) return 'The merchant is already here'; if (phase !== 'prep') return 'He only comes between waves'; if (!merchantArrives()) return 'No room for his stall';
+  cheat(); merchantGone = false; phaseT = Math.max(phaseT, 60); say('A merchant is here', 'Follow the yellow dot', 'good'); return 'The merchant is here';
+}
+
+// ---------- panel ----------
+function toolsDraw() {
+  const on = live(), el = (tag, x, c) => { const e = document.createElement(tag); if (x) e.textContent = x; if (c) e.className = c; return e; };
+  const btn = (x, go, off) => { const b = el('button', x); b.disabled = !!off; b.onclick = () => { const r = go(b); if (r !== false) { toolsNote = r || ''; toolsSig = ''; toolsTick(); } }; return b; };
+  $('hostS').textContent = toolsNote || (on ? `Room ${coop.code}. The game keeps going while this is open.` : `Room ${coop.code}. Most tools work once the game starts.`);
+  $('hostP').replaceChildren(...[{ id: 0, down: P.down, seen: true }, ...mates].sort((a, b) => a.id - b.id).map(m => {
+    const r = el('div', '', 'hrow'), n = el('b', m.id ? nameOf(m.id) : 'You'), i = el('i'); i.style.background = '#' + TEAM[m.id].toString(16).padStart(6, '0'); n.prepend(i); if (on && m.down && m.seen) n.append(' (down)');
+    r.append(n, btn(m.down && on ? 'Revive' : 'Heal', () => { admTeam('heal', m.id); return `${m.id ? nameOf(m.id) : 'You'}: full health`; }, !on));
+    if (m.id) r.append(btn('Bring', () => { admTeam('bring', m.id, { p: r3([P.x, P.y, P.z]) }); return `${nameOf(m.id)} is next to you`; }, !on),
+      btn(kickArm === m.id ? 'Sure?' : 'Kick', () => { if (kickArm !== m.id) { kickArm = m.id; setTimeout(() => { if (kickArm === m.id) { kickArm = 0; toolsSig = ''; } }, 3000); return ''; } kickArm = 0; kick(m.id); return `${nameOf(m.id)} was removed${coop.lock ? '' : '. Lock the room to stop them rejoining'}`; }));
+    return r;
+  }));
+  $('hostT').replaceChildren(
+    btn('Heal everyone', () => { admTeam('heal'); return 'Everyone has full health'; }, !on),
+    btn('Bring everyone here', () => { admTeam('bring', undefined, { p: r3([P.x, P.y, P.z]) }); return 'Everyone is next to you'; }, !on || !mates.length),
+    btn('Refill ammo', () => { admTeam('ammo'); return 'Everyone has full ammo and grenades'; }, !on),
+    btn('Give every weapon', () => { admTeam('guns'); return 'Everyone has every weapon'; }, !on),
+    btn('Add 200 supplies', () => { cheat(); supplies += 200; return `The team has ${supplies} supplies`; }, !on),
+    btn(`No damage: ${coop.god ? 'on' : 'off'}`, () => { coop.god = !coop.god; if (coop.god) cheat(); return coop.god ? 'Nobody can be hurt' : 'Players can be hurt again'; }, !on));
+  $('hostG').replaceChildren(
+    phase === 'fight' ? btn('Clear this wave', () => { endWave(); return 'Wave cleared'; }, !on) : btn('Start next wave', () => { skipPrep(); return 'Here they come'; }, !on),
+    btn('Call the merchant', callMerchant, !on || phase !== 'prep'),
+    btn(`Lock room: ${coop.lock ? 'on' : 'off'}`, () => { coop.lock = !coop.lock; return coop.lock ? 'Nobody new can join' : 'Friends can join again'; }));
+  $('hostGo').disabled = $('hostW').disabled = !on;
+}
+function toolsTick() { if ($('host').hidden) return; if (!hosting()) { $('host').hidden = true; return; } const s = [mode, phase, coop.god, coop.lock, kickArm, toolsNote, P.down, ...mates.map(m => `${m.id}${m.down}${m.seen}`)].join(); if (s !== toolsSig) { toolsSig = s; toolsDraw(); } }
+function toolsOpen() { if (!hosting() || mode === 'shop') return; if (mode === 'play') { pause(); if (document.pointerLockElement) document.exitPointerLock(); } toolsNote = toolsSig = ''; kickArm = 0; $('host').hidden = false; $('host').scrollTop = 0; set('hostX', mode === 'pause' ? 'Back to game' : 'Back to menu'); toolsTick(); }
+function toolsClose() { $('host').hidden = true; if (mode === 'pause') play(); else showMenu(); }
 </script>
 <script>
 // Holdout: world, player, raiders, camp building, HUD.
@@ -1359,7 +1424,7 @@ function boom(p, who) {
 }
 let boomL = null;
 function hurtMe(d, from) {
-  if (!live() || sandbox || P.down) return; P.hp -= d; P.hurtT = 0; P.shake = Math.max(P.shake, .25); snd.hurt();
+  if (!live() || sandbox || P.down || coop.on && coop.god) return; P.hp -= d; P.hurtT = 0; P.shake = Math.max(P.shake, .25); snd.hurt();
   if (from) { const a = Math.atan2(-(from[0] - P.x), -(from[2] - P.z)) - P.yaw, el = document.createElement('i'); el.style.transform = `rotate(${-a}rad)`; $('dirs').append(el); setTimeout(() => el.remove(), 900); }
   if (P.hp > 0) return; if (coop.on) return goDown();
   const tent = camp.find(c => c.def.id === 'tent');
@@ -1452,7 +1517,7 @@ function waveTick(dt) {
   if (toSpawn > 0 && (spawnT -= dt) < 0 && foesLeft().length < 9 + 3 * crowd()) { spawn(specials.pop()); toSpawn--; spawnT = rnd(.7, 1.8) / (1 + .1 * Math.max(0, mates.length - 3)); if (toSpawn % 5 === 4) sector += rnd(-1, 1); }
   if (!toSpawn && !foesLeft().length) { phase = 'prep'; phaseT = 35; const pay = 60 + wave * 10; supplies += pay; waveDone(); let sub = 'Patch up your camp'; if (wave % 5 === 0 && !merchantGone && merchantArrives()) { phaseT = 60; sub = 'A merchant is here: follow the yellow dot'; } say(`Wave ${wave} cleared`, `+${pay} supplies. ${sub}`, 'good'); }
 }
-const best = () => { const k = era ? 'holdout-best-dino' : 'holdout-best'; let b = 0; try { b = +localStorage.getItem(k) || 0; if (wave > b) localStorage.setItem(k, b = wave); } catch { } return b; };
+const best = () => { const k = era ? 'holdout-best-dino' : 'holdout-best'; let b = 0; try { b = +localStorage.getItem(k) || 0; if (wave > b && !(coop.on && coop.cheat)) localStorage.setItem(k, b = wave); } catch { } return b; };
 
 // ---------- camp pieces that do something ----------
 function pieceTick(c, dt) {
@@ -1602,12 +1667,12 @@ function showMenu() {
   set('mTitle', over ? (P.fell ? 'You fell' : 'Camp overrun') : paused ? 'Paused' : 'Holdout'); set('mText', over ? `You made it to wave ${wave} and took down ${kills}. Best wave cleared: ${best()}. Whatever is still standing stays put.` : paused ? 'Your camp is saved as you build.' : era ? 'Build a camp and hold out against endless waves of dinosaurs. King Rex arrives on wave 20.' : 'Build a camp in the clearing, then defend it from raiders. A merchant visits every 5 waves, and the boss arrives on wave 20.');
   set('go', over ? 'Try again' : paused ? 'Resume' : 'Defend your camp'); $('free').hidden = paused || coop.on; $('wipe').hidden = paused || coop.on; $('quit').hidden = !paused && !coop.on; set('quit', coop.on ? 'Leave room' : 'Main menu');
   $('go').hidden = guest() && !paused; $('co').hidden = !relayURL || coop.on || paused || !!coop.ws; if (paused && coop.on) set('mText', 'The game keeps going while this is open.'); if (guest() && !paused) set('mText', over ? `Your team made it to wave ${wave}. Waiting for the host to try again.` : 'You are in. Waiting for the host to start.');
-  $('ffl').hidden = !hosting(); [...$('ff').children].forEach((b, i) => b.setAttribute('aria-checked', i === +coop.ff));
+  $('ffl').hidden = $('tools').hidden = !hosting(); [...$('ff').children].forEach((b, i) => b.setAttribute('aria-checked', i === +coop.ff));
   set('coNote', !coop.on ? coop.note : `Room code: ${coop.code}` + (coop.host ? mates.length ? `. ${mates.length} friend${mates.length > 1 ? 's' : ''} here` : `. Give it to up to ${SEATS - 1} friends` : `. Friendly fire is ${coop.ff ? 'on' : 'off'}`));
 }
 const unwall = () => { for (let n = 0; n < 40 && solids.some(b => over(P, b) && b.max[1] > P.y + STEP); n++) { P.z += 1; P.y = groundY(P.x, P.z); } }; // never start inside a wall
 function start(sb) {
-  if (hosting()) { ev({ t: 'start', era }); for (const m of mates) m.down = false; } sandbox = sb; const sx = 2 + coop.id * 1.3; Object.assign(P, { down: false, rev: 0, x: sx, z: 6, y: groundY(sx, 6), vx: 0, vz: 0, vy: 0, yaw: .3, pitch: 0, hp: 100, hurtT: 9, gun: 0, reload: 0, swap: 0, nades: 2, kick: 0, ads: 0, stepOff: 0, run: false, pushT: 0, jumpT: 0, ammo: GUNS.map(g => ({ mag: g.mag, res: g.reserve })), own: sb ? GUNS.map((g, i) => i) : [...STARTERS], slash: 0, last: 0 }); arrows = []; merchantGone = false; specials = []; stall = null;
+  if (hosting()) { coop.god = coop.cheat = false; ev({ t: 'start', era }); for (const m of mates) m.down = false; } sandbox = sb; const sx = 2 + coop.id * 1.3; Object.assign(P, { down: false, rev: 0, x: sx, z: 6, y: groundY(sx, 6), vx: 0, vz: 0, vy: 0, yaw: .3, pitch: 0, hp: 100, hurtT: 9, gun: 0, reload: 0, swap: 0, nades: 2, kick: 0, ads: 0, stepOff: 0, run: false, pushT: 0, jumpT: 0, ammo: GUNS.map(g => ({ mag: g.mag, res: g.reserve })), own: sb ? GUNS.map((g, i) => i) : [...STARTERS], slash: 0, last: 0 }); arrows = []; merchantGone = false; specials = []; stall = null;
   raiders = []; bullets = []; nades = []; parts = []; kills = 0; wave = 0; phase = 'prep'; phaseT = 60; toSpawn = 0; supplies = 150; build.on = false; $('feed').replaceChildren(); loadCamp();
   unwall();
   P.peak = P.y; play(); banner(sb ? 'Free build' : 'Set up camp', touch.on ? 'Tap Build to begin' : 'Press B to build');
@@ -1639,7 +1704,11 @@ function setGfx(n) {
 [...$('gfx').children].forEach((b, i) => b.onclick = () => { gfxPick = i; setGfx(i); try { localStorage.setItem('holdout-gfx', i); } catch { } });
 function setEra(n) { era = n; sandbox = false; [...$('era').children].forEach((b, i) => b.setAttribute('aria-checked', i === n)); loadCamp(); SM = null; }
 [...$('era').children].forEach((b, i) => b.onclick = () => { setEra(i); showMenu(); try { localStorage.setItem('holdout-era', i); } catch { } });
-[...$('ff').children].forEach((b, i) => b.onclick = () => setFF(i === 1)); $('leave').onclick = closeShop; $('coHost').onclick = () => { audioOn(); coopOpen(true, newCode()); };
+[...$('ff').children].forEach((b, i) => b.onclick = () => setFF(i === 1)); $('leave').onclick = closeShop; $('tools').onclick = toolsOpen; $('hostX').onclick = toolsClose;
+$('hostGo').onclick = () => { const n = Math.floor(+$('hostW').value); if (!hosting() || !live()) return; if (!(n >= 1 && n <= 200)) toolsNote = 'Pick a wave from 1 to 200'; else { goWave(n); toolsNote = `Wave ${n} starts in 10 seconds`; } $('hostW').blur(); };
+$('hostW').onkeydown = e => { if (e.key === 'Enter') { e.stopPropagation(); $('hostGo').click(); } };
+addEventListener('keydown', e => { if (!$('host').hidden && (e.code === 'Escape' || e.code === 'KeyH') && !e.repeat) { e.stopImmediatePropagation(); e.preventDefault(); toolsClose(); } else if (e.code === 'KeyH' && !e.repeat && hosting() && (mode === 'play' || mode === 'pause')) { e.stopImmediatePropagation(); toolsOpen(); } });
+ $('coHost').onclick = () => { audioOn(); coopOpen(true, newCode()); };
 const joinRoom = () => { const c = $('coCode').value.toUpperCase().replace(/[^A-Z2-9]/g, ''); audioOn(); if (c.length === 6) coopOpen(false, c); else { coop.note = 'A room code has 6 letters or numbers.'; showMenu(); } }; $('coJoin').onclick = joinRoom; $('coCode').onkeydown = e => { if (e.key === 'Enter') joinRoom(); };
  addEventListener('keydown', e => { if (mode === 'shop' && (e.code === 'Escape' || e.code === 'KeyE') && !e.repeat) { e.stopImmediatePropagation(); closeShop(); } });
 let look = 1; try { look = clamp(+localStorage.getItem('holdout-look') || 1, .3, 3); } catch { }
